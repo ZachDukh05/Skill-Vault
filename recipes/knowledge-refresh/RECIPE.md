@@ -1,6 +1,6 @@
 ---
 name: knowledge-refresh
-version: 1
+version: 2
 builds: skill
 summary: Keeps a rewritten knowledge skill true: finds what changed in the code and fixes only those pages.
 ---
@@ -24,15 +24,20 @@ One `SKILL.md` in `~/.claude/skills/knowledge-refresh/`, with front matter (`nam
 
 > 1. Note the commits in `SKILL_DIR/map/index.md`. Fast-forward the clean copies. Never refresh from a working copy or a feature branch.
 > 2. Run `node SKILL_DIR/codemap.mjs scan`, then `check`, then `coverage`. These use no AI.
-> 3. If `check` says all OK and `coverage` lists nothing new, go to step 7.
+> 3. Read `wrong-pages.md` beside this file, if it exists. If `check` says all OK, `coverage` lists nothing new and that file lists nothing, go to step 7.
 > 4. For each CHANGED, MOVED or MISSING line, read the difference since the noted commit and correct that card only. Then run `node SKILL_DIR/codemap.mjs stamp <card>`. Never stamp a card you have not re-read.
+>    For each line in `wrong-pages.md`, check that card against the code, correct it, stamp it and remove the line. A line you cannot confirm stays, and you say so.
 > 5. Read the other changes in those cards' folders since the noted commit: `check` sees only anchored methods.
 > 6. Add each new entry point to a card, or ask the user before ignoring it. Update the function table and glossary to match.
 > 7. If `extras.md` sits beside this file, follow it.
 > 8. Do not edit the files in the knowledge skill's `rules/` folder unless the user asks.
 > 9. Report in five lines what changed in the system and which cards moved. Do not keep a log in the knowledge skill.
 
-If F3 exists, copy the approved steps into `extras.md` beside `SKILL.md`, word for word apart from file paths, and point out any step that expects the old file layout. Say that this skill replaces the older one, and archive it only after a yes. Offer to schedule the script's three commands every two weeks, and create the schedule only after a yes.
+If F3 exists, copy the approved steps into `extras.md` beside `SKILL.md`, word for word apart from file paths, and point out any step that expects the old file layout. Say that this skill replaces the older one, and archive it only after a yes. Then offer to add this rule to the user-level `~/.claude/CLAUDE.md`, showing it first and writing it only after a yes, with the real full path for `REFRESH_DIR`:
+
+> When a knowledge card turns out to be wrong, add one line to `REFRESH_DIR/wrong-pages.md`: date, card, what it said, what is true, and the file that shows it. Do not edit the card yourself.
+
+Offer to schedule the script's three commands every two weeks, and create the schedule only after a yes.
 
 Size limit: 300 words for `SKILL.md`, not counting the quoted procedure.
 
@@ -41,6 +46,7 @@ Size limit: 300 words for `SKILL.md`, not counting the quoted procedure.
 |---|---|
 | "Refresh my knowledge skill" right after a rewrite | All OK, no card edited |
 | On a scratch copy of the repos and the skill, change one anchored method, then refresh | Only that card is reread and corrected |
+| Add a line to `wrong-pages.md` about one card, with no code change, then refresh | That card is checked and fixed, and the line is removed |
 | "How does this feature work?" | `knowledge-refresh` does not trigger |
 
 ## Refresh

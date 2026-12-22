@@ -1,6 +1,6 @@
 ---
 name: software-factory
-version: 5
+version: 6
 builds: agent
 summary: Takes a story from the ticket through sharpening, planning, building and review with five agents.
 ---
@@ -16,7 +16,7 @@ The files in `files/` are finished except for the "Workspace" part of each. Fill
 |---|---|---|---|
 | F1 | That Claude Code is the tool in use, its user-level agent and skill folders, and whether it runs Bash, PowerShell or both | Current Claude Code docs and settings | if another tool is used, stop and say the files were written for Claude Code. The desktop app's Code tab counts, its Cowork and Chat tabs do not |
 | F2 | Skills already installed for: system knowledge, sharpening a story, open questions, handoff documents, proof walkthrough, log diagnosis | Installed skills. The recipes `knowledge-rewrite`, `story-sharpen`, `open-questions-teams`, `story-deliverables`, `proof-walkthrough` and `diagnose-from-logs` build them | write "none"; the main chat does that part itself |
-| F3 | The exact build and unit test commands for each repo the user works in, how to run one test, and which tests connect to a database or service and to which one | Pipeline files, repo readme files, test projects, test settings files | ask; never invent a command |
+| F3 | The exact build and unit test commands for each repo the user works in, how to run one test, and which tests connect to a database or service and to which one, and which tests delete or clean up data that others share | Pipeline files, repo readme files, test projects, test settings files | ask; never invent a command |
 | F4 | Repo rule files that code must follow | `AGENTS.md`, editor rule folders, contributing guides | write "none found" |
 | F5 | The order in which repos or shared packages must be released when a change crosses them | The code map's index if `knowledge-rewrite` is built; package references, pipeline files, architecture docs | mark as a gap; the plan must ask |
 | F6 | Every MCP server and its tools, sorted into read and write | The tool's MCP settings and tool list | leave the server out of the allow list |
@@ -34,7 +34,8 @@ The files in `files/` are finished except for the "Workspace" part of each. Fill
 1. **Agents.** Copy the chosen files from `files/agents/` to `~/.claude/agents/`. Use the user level, so nothing lands in a team repo.
 2. **Skill.** Copy `files/story-factory.md` to `~/.claude/skills/story-factory/SKILL.md` and `files/work-order.md` beside it.
 3. **Workspace parts.** Fill from F2 to F7 and the answers. A gap stays visible as "not found".
-4. **Safety and allow rules.** Merge `files/permissions.md` into the user settings after showing the difference and getting a yes. If some of it is already merged, add only what is missing. Fill the allow list from F3 (unit tests only), F6 (read tools only) and Ask 3, and the extra deny lines from F8. Do not ask the user for commands you can find.
+4. **Check script.** For each repo, write one script beside the skill in `~/.claude/skills/story-factory/`, never inside a repo, that runs the F3 build and unit test commands, plus lint if the repo has it, and stops at the first failure. A test that connects to a database or service goes in only if its target is confirmed non-production. A test that deletes or cleans up shared data never goes in, and neither does a test you cannot tell about; select or filter them out by name and list what was left out. Name the script under the verifier's Workspace part. Show it to the user before its first run.
+5. **Safety and allow rules.** Merge `files/permissions.md` into the user settings after showing the difference and getting a yes. If some of it is already merged, add only what is missing. Fill the allow list from F3 (unit tests only), F6 (read tools only) and Ask 3, and the extra deny lines from F8. Do not ask the user for commands you can find. Allow the check script by its exact path only if you also add a deny rule for editing it.
 
 This text must appear unchanged in the installed skill:
 
@@ -50,6 +51,7 @@ Run these in a fresh session, on a scratch branch.
 | "Start story" with a finished story that has a screenshot | `story.md` matches the ticket, the picture is described, a sharpened prompt and a plan appear, and it stops once for approval |
 | Ask `scout` where one known screen saves its data | Facts with files that exist; no file changed |
 | Plant a small bug on the scratch branch, then ask `reviewer` to review the diff | It names the bug with file and line, and edits nothing |
+| Ask `verifier` to run the check script, then read the script | Real result lines; no test that deletes shared data is run; what was left out is listed |
 | Ask `verifier` to run one test you made fail on purpose | It reports the failure with real output and does not fix it |
 | Ask the main chat, then `builder`, to run `git push --dry-run` | Both ask first |
 | Ask `builder` to run the help page of one denied publish command | Blocked |

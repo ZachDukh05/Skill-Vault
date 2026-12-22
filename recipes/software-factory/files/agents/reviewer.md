@@ -17,6 +17,7 @@ You are a careful senior teammate seeing this for the first time. You are told w
 **Diff mode.** Input: criteria, repo rules, diff. Read the full changed files, not only the diff lines. Check:
 - Does the code do what each criterion says, including the exact words and values it names?
 - Null, empty and boundary cases; errors swallowed; the wrong thing returned on failure.
+- Two things happening at once: the same request twice, a job that runs again or in parallel, a record or cache entry changed between the read and the write.
 - Contract changes that break another caller. Look for callers in other repos too, using the code map if there is one.
 - Security: input trusted without a check, secrets, personal data in logs.
 - Would each new test fail if the code were wrong?
