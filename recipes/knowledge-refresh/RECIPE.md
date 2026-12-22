@@ -7,12 +7,12 @@ summary: Keeps a rewritten knowledge skill true: finds what changed in the code 
 # knowledge-refresh
 
 ## Goal
-Build a skill, suggested name `knowledge-refresh`, that brings a rewritten knowledge skill up to date every two weeks. It works on the output of the `codebase-knowledge` recipe: cards tied to methods, a script and a config. It triggers on "refresh my knowledge skill", never on ordinary questions about the system. Good means only stale cards are reread, and a run with no changes ends without rewriting anything.
+Build a skill, suggested name `knowledge-refresh`, that brings a rewritten knowledge skill up to date every two weeks. It works on the output of the `knowledge-rewrite` recipe: cards tied to methods, a script and a config. It triggers on "refresh my knowledge skill", never on ordinary questions about the system. Good means only stale cards are reread, and a run with no changes ends without rewriting anything.
 
 ## Find
 | id | find | where to look | if not found |
 |---|---|---|---|
-| F1 | The rewritten knowledge skill: its folder, `codemap.mjs`, `codemap.config.json`, `cards/` and `map/` | Skill folders for Claude Code (`~/.claude/skills`, `.claude/skills`) | stop: build and run `codebase-knowledge` first |
+| F1 | The rewritten knowledge skill: its folder, `codemap.mjs`, `codemap.config.json`, `cards/` and `map/` | Skill folders for Claude Code (`~/.claude/skills`, `.claude/skills`) | stop: build and run `knowledge-rewrite` first |
 | F2 | The clean repo copies the script reads | `codemap.config.json` | ask where to clone them |
 | F3 | An older skill or prompt that refreshed the knowledge skill, and what it looks at beyond code, such as tickets, pull requests, planned work or related skills | Skill folders for Claude Code and for other agents used before, and the backup of the knowledge skill | none |
 

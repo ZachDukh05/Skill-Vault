@@ -15,10 +15,10 @@ The files in `files/` are finished except for the "Workspace" part of each. Fill
 | id | find | where to look | if not found |
 |---|---|---|---|
 | F1 | That Claude Code is the tool in use, its user-level agent and skill folders, and whether it runs Bash, PowerShell or both | Current Claude Code docs and settings | if another tool is used, stop and say the files were written for Claude Code. The desktop app's Code tab counts, its Cowork and Chat tabs do not |
-| F2 | Skills already installed for: system knowledge, sharpening a story, open questions, handoff documents, log diagnosis | Installed skills. The recipes `codebase-knowledge`, `story-sharpen`, `open-questions-teams`, `story-deliverables` and `diagnose-from-logs` build them | write "none"; the main chat does that part itself |
+| F2 | Skills already installed for: system knowledge, sharpening a story, open questions, handoff documents, log diagnosis | Installed skills. The recipes `knowledge-rewrite`, `story-sharpen`, `open-questions-teams`, `story-deliverables` and `diagnose-from-logs` build them | write "none"; the main chat does that part itself |
 | F3 | The exact build and unit test commands for each repo the user works in, how to run one test, and which tests connect to a database or service and to which one | Pipeline files, repo readme files, test projects, test settings files | ask; never invent a command |
 | F4 | Repo rule files that code must follow | `AGENTS.md`, editor rule folders, contributing guides | write "none found" |
-| F5 | The order in which repos or shared packages must be released when a change crosses them | The code map's index if `codebase-knowledge` is built; package references, pipeline files, architecture docs | mark as a gap; the plan must ask |
+| F5 | The order in which repos or shared packages must be released when a change crosses them | The code map's index if `knowledge-rewrite` is built; package references, pipeline files, architecture docs | mark as a gap; the plan must ask |
 | F6 | Every MCP server and its tools, sorted into read and write | The tool's MCP settings and tool list | leave the server out of the allow list |
 | F7 | How a story is read, including its attachments and pictures in the description, and where a pull request is opened. Try the download on one real story | MCP tools, existing skills | the user drops the files into the chat |
 | F8 | The commands this workspace uses to publish packages, deploy and change database schemas | Pipeline files, scripts, repo readme files | say which kind you did not find |

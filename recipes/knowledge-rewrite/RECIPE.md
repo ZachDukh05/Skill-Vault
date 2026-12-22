@@ -1,10 +1,10 @@
 ---
-name: codebase-knowledge
+name: knowledge-rewrite
 version: 4
 builds: skill
 summary: A skill that rewrites your existing knowledge skill from live code, keeping its name and a backup.
 ---
-# codebase-knowledge
+# knowledge-rewrite
 
 ## Goal
 Build a small second skill, suggested name `knowledge-rewrite`, that teaches Claude Code to rewrite the knowledge skill you already have. The knowledge skill keeps its name, place and trigger, and the old version is backed up first. The new version has one short page per business function, each step tied to a real method, so a script can flag what went stale. `knowledge-rewrite` triggers on "rewrite my knowledge skill", never on ordinary questions about the system. Keeping the rewritten skill up to date is a separate recipe, `knowledge-refresh`. Good means nothing useful is lost, every claim about code points at code, and the old version can be put back with one copy.
