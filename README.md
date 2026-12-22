@@ -4,7 +4,7 @@ Each recipe tells Claude Code how to build one skill from **your own** codebase.
 
 1. Clone or download this repo, outside your work repos.
 2. Once: tell Claude `Install the skill in <path to this repo>/recipe-builder`.
-3. Then: `Build the <name> recipe.`
+3. Then: `Build the <name> recipe.` Go in the [build order](#build-order) below.
 4. Later: `Update my skills.` It gets the newest recipes, shows what is out of date and updates what you pick.
 
 | Recipe | Builds | What it does |
@@ -20,6 +20,22 @@ Each recipe tells Claude Code how to build one skill from **your own** codebase.
 | [software-factory](recipes/software-factory/RECIPE.md) | agent | Takes a story from the ticket through sharpening, planning, building and review with five agents. |
 | [proof-walkthrough](recipes/proof-walkthrough/RECIPE.md) | skill | Tests a change in the running app and writes a PDF that explains every click, input and output. |
 | [obsidian-vault](recipes/obsidian-vault/RECIPE.md) | skill | Sets up an Obsidian vault of your own notes, fills it, keeps it current and looks things up in it cheaply. |
+
+## Build order
+
+Build one at a time and check it works before the next. Later ones use what earlier ones made.
+
+1. `connect-tools`: lets Claude read your tickets, logs and browser, which later skills use.
+2. `knowledge-rewrite`: build it, then run it to the end. Most later skills read the knowledge skill it rewrites.
+3. `knowledge-refresh`: needs that rewritten knowledge skill.
+4. `obsidian-vault`: fills your notes from the same knowledge skill.
+5. `explain-plainly`: explains better once there is accurate knowledge to point to.
+6. `story-sharpen`: the first step of a story, using the knowledge skill and your ticket tool.
+7. `story-deliverables`: the plan and PDFs, using the same knowledge skill.
+8. `open-questions-teams`: reads the open items in your plans, so plans come first.
+9. `proof-walkthrough`: tests the finished change in the running app.
+10. `diagnose-from-logs`: needs your log tool. Build it any time after step 1.
+11. `software-factory`: last, because it calls the story skills above and can use the log one.
 
 ## Claude Code links
 
