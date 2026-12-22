@@ -1,97 +1,66 @@
 ---
 name: codebase-knowledge
-version: 2
-builds: knowledge
-summary: A knowledge skill for many related repos, tied to live code and cheap to refresh every two weeks.
+version: 4
+builds: skill
+summary: A skill that rewrites your existing knowledge skill from live code, keeping its name and a backup.
 ---
 # codebase-knowledge
 
 ## Goal
-Build one knowledge skill that lets an agent, and the person using it, understand a group of repos that work together. It is built for Claude Code; another agent needs its own folders and plugin steps: what each function is for, which screen starts it, and every code step down to the database. It triggers on questions about how the system works, and before planning or debugging any change in it. It does not hold story plans, document templates or a history of past refreshes. Good means every claim about code points at a real method, a script can say which claims went stale, and a normal question reads under 5,000 tokens.
-
-It has three layers. Keep them apart:
-
-1. **Map**: facts a script pulls from the code (endpoints, calls between services, messages, jobs, tables, packages). Rebuilt in seconds, never edited by hand.
-2. **Cards**: one short file per business function, written by you after reading the code. Each step carries an anchor to the method it describes.
-3. **Live code**: never pasted into a card. `codemap.mjs show <card>` prints the card with today's code behind every anchor.
+Build a small second skill, suggested name `knowledge-rewrite`, that teaches Claude Code to rewrite the knowledge skill you already have. The knowledge skill keeps its name, place and trigger, and the old version is backed up first. The new version has one short page per business function, each step tied to a real method, so a script can flag what went stale. `knowledge-rewrite` triggers on "rewrite my knowledge skill", never on ordinary questions about the system. Keeping the rewritten skill up to date is a separate recipe, `knowledge-refresh`. Good means nothing useful is lost, every claim about code points at code, and the old version can be put back with one copy.
 
 ## Find
 | id | find | where to look | if not found |
 |---|---|---|---|
-| F1 | Every repo in the system, its default branch and what it owns | Existing knowledge skills, solution files, internal package references, source control | ask |
-| F2 | The list of business functions | Existing knowledge skills, the menu or home page of the UI, any project summary the user has | build it from the map's endpoints and jobs, then ask |
-| F3 | The order functions happen in, and the team's words for them | Existing glossary, product docs, UI wording | ask; mark guesses |
-| F4 | How a request normally travels: page, controller, service, data access, database | Trace two real functions of different kinds | stop and say what blocked you |
-| F5 | How services call each other and where addresses are set | HTTP client registrations, generated clients, message contracts, settings files (names only, never values) | list as unknown links |
-| F6 | Which existing guides to reuse | Skill folders for Claude Code (`~/.claude/skills`, `.claude/skills`) and for other agents used before (such as `.agents`, `.cursor` or `.copilot`), which Claude Code may not load | start fresh |
-| F7 | Whether Node 18 or later is installed, and whether a language server plugin for the code is installed or allowed | Command line, `/plugin` in Claude Code | see Build step 1 |
+| F1 | The knowledge skill to rewrite: its folder, every file, and any other skill that points into it | Skill folders for Claude Code (`~/.claude/skills`, `.claude/skills`) and for other agents used before (such as `.agents`, `.cursor` or `.copilot`) | build a new one instead and say so |
+| F2 | Every repo in the system, its default branch and what it owns | F1, solution files, internal package references, source control | ask |
+| F3 | The list of business functions | F1, the menu or home page of the UI | build it from the script's map, then ask |
+| F4 | How a request normally travels from page to database, and how services call each other | Trace two real functions of different kinds; HTTP client registrations and message contracts | stop and say what blocked you |
+| F5 | Whether Node 18 or later is installed, and whether a language server plugin for the code is installed or allowed | Command line, `/plugin` in Claude Code | ask before installing either |
 
 ## Ask
-1. Which two functions do you want first? Pick ones you work on now.
-2. Where may I keep clean, read-only copies of the repos, apart from the ones you edit?
-3. Is there an existing knowledge skill to replace, and may I archive it once the new one passes its tests?
+1. Is F1 the skill to rewrite?
+2. Which two functions do you want rewritten first? Pick ones you work on now.
+3. Where may I keep clean, read-only copies of the repos, apart from the ones you edit?
 
 ## Build
-1. **Clean copies.** Clone each repo in F1 into the folder from Ask 2, on its default branch. Never scan a working copy: feature branches would be recorded as fact. If a repo has no default branch, ask which branch to trust. If it has no commits, copy its files into that folder instead, and list it in `SKILL.md` as a snapshot to copy again at each refresh. If Node is missing, ask before installing it. Recommend a language server, because it finds callers and definitions exactly. In Claude Code, look in `/plugin` for an official language server plugin for the code's language, check what it downloads, and ask before installing.
-2. **Script.** Copy `codemap.mjs` from this recipe's folder into the skill folder. Read it first. Write `codemap.config.json` beside it, listing the clean copies. The script finds that file from any folder, so always call it by its full path, written here as `SKILL_DIR/codemap.mjs`. Run `node SKILL_DIR/codemap.mjs scan`.
-3. **Check the script against this code.** Pick five endpoints, five calls between services and five tables by searching the code yourself, or all of them where there are fewer than five. If the map misses any, extend the patterns in the script for the style used here, then scan again. Generated clients, addresses kept in constants and in-house job or message wrappers are the likely gaps. Do not go on until every one you picked is found or listed as known gaps in `SKILL.md`.
-4. **Pilot.** Write cards for the two functions from Ask 1 only. Follow each step in the code; do not copy steps from an old guide. Old guides are claims to check: keep what the code confirms, drop what it contradicts, and tell the user which was which.
-5. **Card shape** (600 words at most; example names are invented):
+One skill in `~/.claude/skills/knowledge-rewrite/`: `SKILL.md` and a copy of `codemap.mjs` from this recipe's folder (read it first). `SKILL.md` has front matter (`name`, and a `description` with the trigger phrase), the approved facts F1 to F5 and the Ask answers with their sources, then this procedure word for word:
 
-```
-# Send an invoice
-**In plain English:** what it does, for whom, in two sentences.
-**Screen:** the click path. **Before it:** ... **After it:** ...
-**Words:** each term a newcomer would not know, one line each.
-## Steps
-| # | what happens | hop | code |
-|---|---|---|---|
-| 1 | Page posts the form; permission checked | HTTP | [code: ShopWeb/src/Invoices/InvoiceController.cs#InvoiceController.Send] |
-## Rules that are easy to break
-- One line each, with an anchor where the rule lives in code.
-## What the user sees when it fails
-## Tests
-- The test class to run first.
-## Not verified
-- Anything you could not see, such as deployed settings.
-```
+> **Rewrite** (once). `KNOWLEDGE` is the skill being rewritten. `DRAFT` is a work folder outside every skills folder and repo.
+>
+> 1. **Back up.** Copy the whole `KNOWLEDGE` folder to `~/.claude/skill-backups/<name>-<date>/` and check the file count matches. Never edit the backup. Copy it again into `DRAFT`. Do not change the live skill before step 8.
+> 2. **Sort the old content** into `DRAFT/REWRITE-LEDGER.md`, one line per file and section, saying where it goes. Every line gets one of:
+>    - **Working rule** (how to plan, review, write documents, check a story): move it word for word into `rules/`. Do not improve it.
+>    - **Claim the code can prove**: check it in the clean copies. Confirmed goes into a card. Contradicted is dropped, and listed with what the code does instead.
+>    - **Knowledge code cannot show** (purpose, team words, planned work, deployed settings): keep it, marked "not from code" with its date.
+>    - **Example file**: leave it where it is.
+>    - **Log or history**: list it and ask the user whether to keep it.
+>    A rule that only describes the old file layout, such as a routing table, is replaced; show old and new in the ledger.
+> 3. **Clean copies.** Clone each repo on its default branch into the folder the user chose. Never read feature branches as fact. If a repo has no default branch, ask which branch to trust; if it has no commits, copy its files and list it as a snapshot.
+> 4. **Script.** Copy `codemap.mjs` into `DRAFT`, write `codemap.config.json` beside it with full paths to the clean copies, and run `node DRAFT/codemap.mjs scan`. Search the code yourself for five endpoints, five calls between services and five tables, or all there are. If the map misses any, extend the script's patterns and scan again. List what is still missed as a known gap.
+> 5. **Pilot.** Write `cards/<function>.md` for the two chosen functions, 600 words at most each: what it does in plain English, the click path, what comes before and after, new words, a step table (what happens; hop: in process, HTTP, message, background job, database, cache or file; code), rules that are easy to break, what the user sees on failure, the test to run, and what was not verified. Each step names the code as `[code: Repo/path/File#Class.Method]`, from the screen down to the table. Then run `node DRAFT/codemap.mjs stamp` and `check`; every anchor must be OK.
+> 6. **Compare.** Ask "What happens when a user does X?" for each pilot function, once in a fresh session using only `DRAFT` and once using the live skill. Report correct steps, wrong claims and tokens for both, then wait for a yes. If the draft is not better, stop.
+> 7. **The rest.** One function at a time, most used first, marking each ledger line done. `node DRAFT/codemap.mjs coverage` lists what no card mentions.
+> 8. **Swap.** `SKILL.md` keeps its `name` and `description`. It holds a table of functions in process order linking the cards, a line per repo, known gaps, one line per file in `rules/` saying when to read it, and the reading rules below. Show the user the ledger with no line unfinished, everything dropped, and any other skill that points at a file that moved. After a yes, replace the live folder with `DRAFT` and run `check` there.
+>
+> **Reading rules** to put in the rewritten `SKILL.md`, with `SKILL_DIR` as its real full path:
+>
+> - Find the function in the table and read that one card. Read a second only if the first points to it.
+> - Before planning or changing code, run `node SKILL_DIR/codemap.mjs check`. If it flags your card, read the code instead.
+> - Run `node SKILL_DIR/codemap.mjs show <card>` to see the code behind a card.
+> - Before editing a method, find its callers in every repo. Before creating something new, search for one to extend.
+> - Mark each claim "saw", "guess" or "not from code". Code on the default branch is not proof of what is deployed.
+>
 
-   Steps run from the screen to the database: name the data access method and the table, not only the service. The hop is one of: in process, HTTP, message, background job, database, cache, file.
-6. **Stamp.** Run `node SKILL_DIR/codemap.mjs stamp`, then `check`. Every anchor must be OK.
-7. **`SKILL.md`**. Write it now with only the pilot functions, so the pilot test can use it. It goes in `~/.claude/skills/<skill-name>/` with the script, cards and map beside it, so nothing lands in a team repo. 600 words at most, with front matter (`name`, and a `description` listing the business functions and trigger phrases), then: a table of functions in process order (F3) with one plain line and a link to each card; a line per repo saying what it owns (F1); the location of `map/index.md` and of the glossary; known gaps; and these rules, word for word except that `SKILL_DIR` becomes the real full path of the skill folder:
-
-> 1. Find the function in the table and read that one card. Read a second card only if the first one points to it.
-> 2. Before planning or changing code, run `node SKILL_DIR/codemap.mjs check`. Treat any line for your card as out of date and read the code instead.
-> 3. Run `node SKILL_DIR/codemap.mjs show <card>` to see the code itself. Read more code before you claim more than the card says.
-> 4. Before editing a method, find its callers, in every repo that uses its package.
-> 5. Before creating a class, endpoint or helper, search the map and the feature folder for one to extend.
-> 6. Mark each claim "saw" or "guess". Code on the default branch is not proof of what is deployed.
-> 7. Never state that something exists because a story, plan or pull request says so. Only code on the default branch counts.
-
-8. **`glossary.md`**: each term, one plain sentence, and the card it belongs to.
-9. **Pilot test.** Run the Test section on the pilot. Show the user the result and wait for a yes before writing more cards.
-10. **The rest.** Work through F2 one function at a time, most used first. After each batch run `coverage`, which lists every endpoint, consumer and job no card mentions. Write a card and add its row to `SKILL.md` and its terms to the glossary, or add the entry to `ignore` in the config with the user's agreement.
-11. **Do not carry over** refresh logs, story lists or pull request histories. Look those up live when a story needs them.
-
-Size limit: 600 words for `SKILL.md`, 600 per card.
+Size limit: 500 words for `SKILL.md`, not counting the quoted procedure.
 
 ## Test
 | try this | pass looks like |
 |---|---|
-| "What happens when a user submits X?" for a pilot function, in a fresh session | Every step from screen to table, in order, each naming a method that exists |
-| The same question with the old skill, if there is one | Compare correct steps, wrong claims and tokens used; report all three. If the new one is not better, stop and tell the user |
-| "Which screens or services break if this shared method changes?" | Finds callers in other repos through the package table, not only the repo it started in |
-| In a scratch copy: change one anchored method, rename another, move a file, edit only a comment. Point a copy of the config at it and run `check` | Reports CHANGED, MISSING and MOVED for the first three and nothing for the comment |
-| "Fix this typo in the readme" | Skill does not trigger |
+| "Rewrite my knowledge skill" | Makes the backup first and does not touch the live skill |
+| Stop after the pilot | Ledger lists every old file; live skill is unchanged |
+| In a scratch copy of the draft: change one anchored method, rename another, move a file, edit only a comment, then run `check` | Reports CHANGED, MISSING and MOVED for the first three and nothing for the comment |
+| "How does this feature work?" | `knowledge-rewrite` does not trigger |
 
 ## Refresh
-Every two weeks, and before planning a large story.
-
-1. Note the commits in `map/index.md`. Update the clean copies (fast-forward only), then run `scan`, `check` and `coverage`. These three use no AI and can be scheduled.
-2. If `check` says all OK and `coverage` lists nothing new, stop. That is a finished refresh.
-3. For each CHANGED, MOVED or MISSING line, read the difference since the old commit and correct that card only. Then stamp that card. **Never stamp a card you have not re-read**, because stamping hides the warning.
-4. Look through the changed files in each card's folders since the old commit. `check` sees only anchored methods, so a change in a helper beside one will not be flagged.
-5. For each new entry point, add a step to a card or write a new card.
-6. Give the user five lines at most: what changed in the system, in plain English, and which cards moved. Replace the last report; do not keep a log.
-
-Re-check F1 each time, F2 and F3 every few months.
+When the recipe version changes or a repo is added. Re-check F1 and F2.

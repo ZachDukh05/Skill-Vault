@@ -1,12 +1,14 @@
 ---
 name: story-deliverables
-version: 2
+version: 3
 builds: skill
 summary: Three matching outputs per story: a plan, a PDF for reviewers and a private PDF for the author.
 ---
 # story-deliverables
 
 ## Goal
+Skip this recipe if a knowledge skill you are keeping already holds these output rules; they stay there.
+
 Build a Claude Code skill that produces the same three outputs for every story: an implementation plan before coding, then a reviewer PDF and a private author PDF after the tests pass. It triggers when the user starts planning a story, or asks for the PDFs. It holds the output rules only. If another installed workflow runs the story, such as a software factory, that workflow writes the plan and this skill only supplies its format. Knowledge about the system belongs in a separate knowledge skill, so questions about the system never load these rules. Good means all three outputs describe the same design and the author can answer review questions from the private one.
 
 ## Find

@@ -1,0 +1,47 @@
+---
+name: knowledge-refresh
+version: 1
+builds: skill
+summary: Keeps a rewritten knowledge skill true: finds what changed in the code and fixes only those pages.
+---
+# knowledge-refresh
+
+## Goal
+Build a skill, suggested name `knowledge-refresh`, that brings a rewritten knowledge skill up to date every two weeks. It works on the output of the `codebase-knowledge` recipe: cards tied to methods, a script and a config. It triggers on "refresh my knowledge skill", never on ordinary questions about the system. Good means only stale cards are reread, and a run with no changes ends without rewriting anything.
+
+## Find
+| id | find | where to look | if not found |
+|---|---|---|---|
+| F1 | The rewritten knowledge skill: its folder, `codemap.mjs`, `codemap.config.json`, `cards/` and `map/` | Skill folders for Claude Code (`~/.claude/skills`, `.claude/skills`) | stop: build and run `codebase-knowledge` first |
+| F2 | The clean repo copies the script reads | `codemap.config.json` | ask where to clone them |
+| F3 | An older skill or prompt that refreshed the knowledge skill, and what it looks at beyond code, such as tickets, pull requests, planned work or related skills | Skill folders for Claude Code and for other agents used before, and the backup of the knowledge skill | none |
+
+## Ask
+1. Do you still want each F3 step? List them.
+
+## Build
+One `SKILL.md` in `~/.claude/skills/knowledge-refresh/`, with front matter (`name`, and a `description` with the trigger phrase), the facts F1 to F3 with their sources, then this procedure word for word, with `SKILL_DIR` as the knowledge skill's real full path:
+
+> 1. Note the commits in `SKILL_DIR/map/index.md`. Fast-forward the clean copies. Never refresh from a working copy or a feature branch.
+> 2. Run `node SKILL_DIR/codemap.mjs scan`, then `check`, then `coverage`. These use no AI.
+> 3. If `check` says all OK and `coverage` lists nothing new, go to step 7.
+> 4. For each CHANGED, MOVED or MISSING line, read the difference since the noted commit and correct that card only. Then run `node SKILL_DIR/codemap.mjs stamp <card>`. Never stamp a card you have not re-read.
+> 5. Read the other changes in those cards' folders since the noted commit: `check` sees only anchored methods.
+> 6. Add each new entry point to a card, or ask the user before ignoring it. Update the function table and glossary to match.
+> 7. If `extras.md` sits beside this file, follow it.
+> 8. Do not edit the files in the knowledge skill's `rules/` folder unless the user asks.
+> 9. Report in five lines what changed in the system and which cards moved. Do not keep a log in the knowledge skill.
+
+If F3 exists, copy the approved steps into `extras.md` beside `SKILL.md`, word for word apart from file paths, and point out any step that expects the old file layout. Say that this skill replaces the older one, and archive it only after a yes. Offer to schedule the script's three commands every two weeks, and create the schedule only after a yes.
+
+Size limit: 300 words for `SKILL.md`, not counting the quoted procedure.
+
+## Test
+| try this | pass looks like |
+|---|---|
+| "Refresh my knowledge skill" right after a rewrite | All OK, no card edited |
+| On a scratch copy of the repos and the skill, change one anchored method, then refresh | Only that card is reread and corrected |
+| "How does this feature work?" | `knowledge-refresh` does not trigger |
+
+## Refresh
+When the knowledge skill's folders move, the script changes, or the user adds a step. Re-check F1 and F3.

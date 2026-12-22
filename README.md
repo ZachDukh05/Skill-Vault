@@ -14,5 +14,6 @@ Each recipe tells Claude Code how to build one skill from **your own** codebase.
 | [diagnose-from-logs](recipes/diagnose-from-logs/RECIPE.md) | skill | Read-only diagnosis of why something failed or was slow, from your log search tool. |
 | [explain-plainly](recipes/explain-plainly/RECIPE.md) | skill | Explains this workspace's code and business process to a learner, plain English first. |
 | [story-deliverables](recipes/story-deliverables/RECIPE.md) | skill | Three matching outputs per story: a plan, a PDF for reviewers and a private PDF for the author. |
-| [codebase-knowledge](recipes/codebase-knowledge/RECIPE.md) | knowledge | A knowledge skill for many related repos, tied to live code and cheap to refresh every two weeks. |
+| [codebase-knowledge](recipes/codebase-knowledge/RECIPE.md) | skill | A skill that rewrites your existing knowledge skill from live code, keeping its name and a backup. |
+| [knowledge-refresh](recipes/knowledge-refresh/RECIPE.md) | skill | Keeps a rewritten knowledge skill true: finds what changed in the code and fixes only those pages. |
 | [software-factory](recipes/software-factory/RECIPE.md) | agent | Takes a story from the ticket through sharpening, planning, building and review with five agents. |
