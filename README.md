@@ -19,3 +19,4 @@ Each recipe tells Claude Code how to build one skill from **your own** codebase.
 | [knowledge-refresh](recipes/knowledge-refresh/RECIPE.md) | skill | Keeps a rewritten knowledge skill true: finds what changed in the code and fixes only those pages. |
 | [software-factory](recipes/software-factory/RECIPE.md) | agent | Takes a story from the ticket through sharpening, planning, building and review with five agents. |
 | [proof-walkthrough](recipes/proof-walkthrough/RECIPE.md) | skill | Tests a change in the running app and writes a PDF that explains every click, input and output. |
+| [obsidian-vault](recipes/obsidian-vault/RECIPE.md) | skill | Sets up an Obsidian vault of your own notes, fills it, keeps it current and looks things up in it cheaply. |
