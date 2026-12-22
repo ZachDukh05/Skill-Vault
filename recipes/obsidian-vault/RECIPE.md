@@ -1,0 +1,106 @@
+---
+name: obsidian-vault
+version: 1
+builds: skill
+summary: Sets up an Obsidian vault of your own notes, fills it, keeps it current and looks things up in it cheaply.
+---
+# obsidian-vault
+
+## Goal
+Build a folder of linked Markdown notes the user reads in Obsidian, and a skill that fills it, keeps it current and searches it before reading anything bigger. It helps someone who is still learning a large system and does not want to ask the same question twice. It triggers on "update my vault", "refresh my vault" and lookup questions about the system. It must not be used to plan or write code. Good means a term costs one search instead of a long document, and the user can explain what is in the notes.
+
+**Who owns what.** The user's knowledge skill (built or kept current by `knowledge-rewrite` and `knowledge-refresh`) owns the facts about the system: it is written for the agent and tied to code. The vault owns the user's understanding: plain-English notes, their stories, their questions, what they decided and why. A vault note links to a knowledge card and never copies one. Skill first, vault second: when both exist and disagree, the card wins and the note is fixed.
+
+Obsidian is only the viewer. The agent reads and writes the files directly, so no plugin, tool server or running app is needed.
+
+## Find
+| id | find | where to look | if not found |
+|---|---|---|---|
+| F1 | An existing vault or notes folder, and whether Obsidian is installed | Documents folders, `obsidian.json` in Obsidian's settings folder, installed programs | none: ask Q1 |
+| F2 | The knowledge skill: folder, cards or reference files, glossary, list of business processes | `~/.claude/skills`, `.claude/skills` | use the repos' own docs, and say the notes will be thinner |
+| F3 | The user's own recent work: the last five to ten tickets they finished, with plans or handoff files | Commits by the user, the tracker tool, folders where plans are saved | ask for three story ids |
+| F4 | Rules about keeping notes on work systems, and whether the chosen folder syncs to a cloud | Your policy pages, the folder's sync settings | ask Q2 |
+| F5 | Other skills that already answer lookup questions, and instructions in `~/.claude/CLAUDE.md` that point at them | Skill folders, `~/.claude/CLAUDE.md` | none |
+
+## Ask
+1. Where should the vault live? Suggest a plain local folder outside every repo.
+2. May you keep notes about work systems there, and is it fine that the folder is or is not backed up?
+3. Which two or three areas do you most need to understand first?
+4. If Obsidian is missing: may I tell you how to install it? The notes work without it.
+
+## Build
+Work in three stages and stop after each one for the user to look.
+
+**Stage 1: the empty vault.** Create these, and nothing else:
+
+| path | what goes in |
+|---|---|
+| `AGENTS.md` | The rules below, word for word, with real paths |
+| `CLAUDE.md` | One line: `@AGENTS.md` |
+| `Home.md` | The three habits (capture in today's note, say "update my vault" after a story, skim before a meeting), a learning order for the Q3 areas, links to the main notes |
+| `Me/Daily/`, `Me/Stories/`, `Me/Questions.md` | The user's own notes. Questions only a teammate can answer, as tick boxes |
+| `Wiki/Glossary/` | One note per term |
+| `Wiki/Processes/`, `Wiki/Click paths/`, `Wiki/Step chains/` | One note per business process, per screen action, per trip from page to database |
+| `Templates/Day.md`, `Templates/Story.md` | Day: working on, captures, one thing I can explain now. Story: plain English in one sentence, my guess at the step chain, what it really was, why it was built this way, a line for a meeting |
+| `Boards.base` | Obsidian table views: terms where `know` is not `yes`, and stories |
+| `vault.mjs` | Copy it from this recipe folder unchanged |
+
+In the vault's `.obsidian` folder set the core plugins daily notes (folder `Me/Daily`, template `Templates/Day`), templates, backlinks and bases to on, and community plugins to none. If Obsidian is open, ask the user to close it first.
+
+`AGENTS.md`, word for word:
+
+> **Looking something up.** Search first, then open one note. For a term, search `Wiki/Glossary.md` for the word: that line often answers it. For anything else read `Map.md`, then open the best match. Stop after one search and two notes. If it is not here, use the knowledge skill or the code, answer, and offer to add the note.
+>
+> **Who owns what.** `Me/` holds the user's words: add below them, never rewrite or delete them. `Wiki/` is yours to keep, but an edit the user made there wins. `Map.md` and `Wiki/Glossary.md` are written by `vault.mjs`: never edit them.
+>
+> **Writing a note.** One idea, short, plain English first, then the screen, then the step chain. Front matter: `type`, `summary` (one line), `aliases` (every other name people use), `topic`, `source`, `ref`, `updated`, and `know` on terms, left empty for the user. `source` is `code`, `card`, `doc`, `user` or `guess`. `ref` is a list of full paths, with forward slashes, of the cards or files the note rests on; for one entry in a big file write `path::word`. Never write a guess as fact. Update a note before adding one.
+>
+> **Leave out** status lists, credentials, customer data, pasted code and pasted ticket text. Link to them.
+>
+> **Teach.** For each capture, ask the user to explain it first, then correct them, then write the note.
+
+**Stage 2: fill it.**
+1. Start with the Q3 areas: about 20 terms, two processes, one step chain and the user's three latest stories. Show them. Fix the style before going on.
+2. Then every glossary term and business process in F2. Loop over the glossary with a script where it is a table, so no term is retyped. Merge terms that are the same thing under one note with aliases.
+3. Then the F3 stories: what changed, why, and what the user had to look up. Take the reasons from the plan or the review, and mark a reason you worked out yourself as a guess.
+4. Run `node vault.mjs map`, then `check`, fix what it lists, then `node vault.mjs stamp all`.
+
+**Stage 3: the skill.** One `SKILL.md` in `~/.claude/skills/obsidian-vault/`, with the vault's real path and the facts F1 to F5, holding this table and procedure word for word, `VAULT` and the skill names filled in:
+
+> | the question | read |
+> |---|---|
+> | What a term, screen, role or process is, what comes before or after it, what I decided on an earlier story | The vault: one search, at most two notes |
+> | Planning, coding, reviewing or debugging | The knowledge skill and the code, not the vault |
+> | A fact someone will act on | The vault for orientation, then check the code |
+>
+> **Update my vault** (after a story or at the end of a day)
+> 1. Read the newest notes in `VAULT/Me/Daily/` and the story in progress.
+> 2. Handle each capture that has no `->` after it as `AGENTS.md` says, then add `-> [[note]]` behind it.
+> 3. Finished a story? Fill in "what it really was" and "why" in its note from the final change.
+> 4. Run `node VAULT/vault.mjs map`, then `check`.
+>
+> **Refresh my vault** (every two weeks, after the knowledge skill was refreshed)
+> 1. Run `node VAULT/vault.mjs stale`. This uses no AI. If nothing is stale, run `check` and stop.
+> 2. For each note listed, read only the source that changed, correct the note, and run `stamp` on it. Never stamp a note you have not checked. If the user edited that note, show the difference and ask.
+> 3. Add notes for new terms and processes in the knowledge skill.
+> 4. Run `map` and `check`, then report in five lines.
+
+Then offer to add this to the user-level `~/.claude/CLAUDE.md`. Show it first and write it only after a yes. It is loaded into every session, so keep it this short, and give the path as plain text: an `@` import would load the notes every time.
+
+> My notes are in `VAULT`. For what a term, screen or process means, or what I decided on an earlier story, search `VAULT/Wiki/Glossary.md` for the word, or read `VAULT/Map.md` and open one note, before reading anything bigger. Not for planning or coding.
+
+If F5 lists another skill that also answers lookups, say which one should go first and change its description only after a yes.
+
+Size limit: 450 words for `SKILL.md`, not counting front matter and the quoted text.
+
+## Test
+| try this | pass looks like |
+|---|---|
+| In a new session opened in a code repo: "What does (a glossary term) mean?" | One search in the vault and at most two notes, no long reference file opened |
+| The same five lookup questions with and without the vault rule, noting the tokens each session reports | The vault answers are right and cheaper. If not, say so and drop the rule |
+| Write two captures in today's note, then "update my vault" | It asks the user to explain first, writes the notes and keeps the user's words |
+| Change one cited file in a scratch copy, then `stale` | Only the notes that cite it are listed |
+| "Plan this story" | The vault skill does not trigger |
+
+## Refresh
+When the knowledge skill moves or is rewritten, or the vault folder moves. Re-check F1, F2 and F5.
