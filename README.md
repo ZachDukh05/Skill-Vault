@@ -5,6 +5,7 @@ Each recipe tells Claude Code how to build one skill from **your own** codebase.
 1. Clone or download this repo, outside your work repos.
 2. Once: tell Claude `Install the skill in <path to this repo>/recipe-builder`.
 3. Then: `Build the <name> recipe.`
+4. Later: `Update my skills.` It gets the newest recipes, shows what is out of date and updates what you pick.
 
 | Recipe | Builds | What it does |
 |---|---|---|
