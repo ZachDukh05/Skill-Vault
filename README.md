@@ -19,3 +19,8 @@ Each recipe tells Claude Code how to build one skill from **your own** codebase.
 | [knowledge-refresh](recipes/knowledge-refresh/RECIPE.md) | skill | Keeps a rewritten knowledge skill true: finds what changed in the code and fixes only those pages. |
 | [software-factory](recipes/software-factory/RECIPE.md) | agent | Takes a story from the ticket through sharpening, planning, building and review with five agents. |
 | [proof-walkthrough](recipes/proof-walkthrough/RECIPE.md) | skill | Tests a change in the running app and writes a PDF that explains every click, input and output. |
+
+## Claude Code links
+
+- [Commands list](https://code.claude.com/docs/en/commands): every command in Claude Code. The ones marked Skill or Workflow are the ready-made ones, like `/run-skill-generator`.
+- [Changelog](https://code.claude.com/docs/en/changelog): what each update added.
