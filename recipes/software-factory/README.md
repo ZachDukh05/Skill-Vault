@@ -12,7 +12,8 @@ A software factory is a fixed line that turns a story into a reviewed change. Yo
 | 4 Plan | main chat, then `reviewer` attacks it | numbered steps. **You approve it. This is the only stop.** |
 | 5 Build | `builder`, then `verifier`, step by step | small diffs with real test results |
 | 6 Review | `reviewer`, with no memory of the build | findings with file and line |
-| 7 Hand over | main chat | pull request text and your notes for the call |
+| 7 Prove | your proof walkthrough skill, if installed | screens tested and a step-by-step proof PDF |
+| 8 Hand over | main chat | pull request text and your notes for the call |
 
 For support tickets, `investigator` looks into a failure, read-only.
 

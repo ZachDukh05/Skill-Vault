@@ -13,6 +13,7 @@ One folder per story: `<work folder>/<story id>/`. Never inside a repo. Do not p
 | `plan.md` | main chat | steps, criteria map, open questions, rejected review points |
 | `build-log.md` | builder, verifier | per step: files changed, commands, real results |
 | `review.md` | reviewer | findings and what was decided on each |
+| `proof/` | proof walkthrough skill | test inputs, downloads, screenshots and `proof.pdf` |
 
 `lessons.md` sits one level up and is shared by all stories.
 

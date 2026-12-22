@@ -17,3 +17,4 @@ Each recipe tells Claude Code how to build one skill from **your own** codebase.
 | [knowledge-rewrite](recipes/knowledge-rewrite/RECIPE.md) | skill | A skill that rewrites your existing knowledge skill from live code, keeping its name and a backup. |
 | [knowledge-refresh](recipes/knowledge-refresh/RECIPE.md) | skill | Keeps a rewritten knowledge skill true: finds what changed in the code and fixes only those pages. |
 | [software-factory](recipes/software-factory/RECIPE.md) | agent | Takes a story from the ticket through sharpening, planning, building and review with five agents. |
+| [proof-walkthrough](recipes/proof-walkthrough/RECIPE.md) | skill | Tests a change in the running app and writes a PDF that explains every click, input and output. |

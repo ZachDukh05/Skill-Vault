@@ -1,6 +1,6 @@
 ---
 name: software-factory
-version: 4
+version: 5
 builds: agent
 summary: Takes a story from the ticket through sharpening, planning, building and review with five agents.
 ---
@@ -15,7 +15,7 @@ The files in `files/` are finished except for the "Workspace" part of each. Fill
 | id | find | where to look | if not found |
 |---|---|---|---|
 | F1 | That Claude Code is the tool in use, its user-level agent and skill folders, and whether it runs Bash, PowerShell or both | Current Claude Code docs and settings | if another tool is used, stop and say the files were written for Claude Code. The desktop app's Code tab counts, its Cowork and Chat tabs do not |
-| F2 | Skills already installed for: system knowledge, sharpening a story, open questions, handoff documents, log diagnosis | Installed skills. The recipes `knowledge-rewrite`, `story-sharpen`, `open-questions-teams`, `story-deliverables` and `diagnose-from-logs` build them | write "none"; the main chat does that part itself |
+| F2 | Skills already installed for: system knowledge, sharpening a story, open questions, handoff documents, proof walkthrough, log diagnosis | Installed skills. The recipes `knowledge-rewrite`, `story-sharpen`, `open-questions-teams`, `story-deliverables`, `proof-walkthrough` and `diagnose-from-logs` build them | write "none"; the main chat does that part itself |
 | F3 | The exact build and unit test commands for each repo the user works in, how to run one test, and which tests connect to a database or service and to which one | Pipeline files, repo readme files, test projects, test settings files | ask; never invent a command |
 | F4 | Repo rule files that code must follow | `AGENTS.md`, editor rule folders, contributing guides | write "none found" |
 | F5 | The order in which repos or shared packages must be released when a change crosses them | The code map's index if `knowledge-rewrite` is built; package references, pipeline files, architecture docs | mark as a gap; the plan must ask |

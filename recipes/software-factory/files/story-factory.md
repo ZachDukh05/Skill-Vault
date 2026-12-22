@@ -28,8 +28,9 @@ Run stages 1 to 4 without stopping. Stop once, at plan approval. After that, kee
    - **The one stop.** Give the user a short summary: what they will see change, the path through the code, each step in a line, and what is still open. Wait for approval. A step that depends on a blocking question waits for the answer; the others can start.
 5. **Build.** One step at a time: `builder` writes it, `verifier` checks it. Send `builder` that step and the facts it needs, `verifier` the commands and the files the step should touch. Add both reports to `build-log.md` and move on. Stop only for a failure you cannot fix in two rounds, or a finding that changes the approved plan. If the user says they will write a step, hand it to them and verify it the same way.
 6. **Review.** Send `reviewer` `story.md`, the attachments, the repo rules and the full diff, in diff mode. Do not send `prompt.md`, the plan or the build log, and do not say what you think of the code. Save `review.md`. Fix clear bugs through stage 5, then one more review of the fixes only. Leave judgement calls for the user, listed in the hand-over.
-7. **Hand over.** Check that the plan still matches the real diff and correct it if not. Write the pull request text: the problem first, then the fix, then how it was proven. Make the handoff documents with the installed skill. Show the review findings still open. The user opens the pull request.
-8. **Learn.** After the merge, add one line to `lessons.md`: what a teammate or tester caught that the factory missed, and which agent should have caught it.
+7. **Prove.** If a proof walkthrough skill is installed and a non-production app can be run, run it. It tests each criterion on screen and writes `proof/` in the work folder. A FAIL goes back to stage 5, then 6, then prove again. If it cannot run, say so in the hand-over and do not stop the line.
+8. **Hand over.** Check that the plan still matches the real diff and correct it if not. Write the pull request text: the problem first, then the fix, then how it was proven. Make the handoff documents with the installed skill. Show the review findings still open. The user opens the pull request.
+9. **Learn.** After the merge, add one line to `lessons.md`: what a teammate or tester caught that the factory missed, and which agent should have caught it.
 
 ## Helping the user learn
 Never stop the line to test the user. Put the teaching in what they read: plain-English reasons in the plan, what each non-obvious line does in the build log, and one "say it out loud" line per step in the hand-over. When the user says "quiz me" or "teach me step N", ask questions one at a time, without showing the answer first, and fill the gaps from what they already know.
@@ -43,7 +44,7 @@ If the `investigator` agent is not installed, say support investigation is not s
 4. One ticket in five, the user does the checks alone and you only review.
 
 ## Workspace
-- Knowledge, story, questions, handoff and diagnosis skills: (F2)
+- Knowledge, story, questions, handoff, proof walkthrough and diagnosis skills: (F2)
 - Build and test commands per repo: (F3)
 - Repo rule files: (F4)
 - Release order: (F5)
