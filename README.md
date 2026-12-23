@@ -1,6 +1,6 @@
 # Recipes
 
-Each recipe tells Claude Code how to build one skill from **your own** codebase. Nothing here is a finished skill.
+Each recipe tells Claude Code how to build one skill, or add a few rules, from **your own** codebase. Nothing here is a finished skill.
 
 1. Clone or download this repo, outside your work repos.
 2. Once: tell Claude `Install the skill in <path to this repo>/recipe-builder`.
@@ -22,6 +22,8 @@ Each recipe tells Claude Code how to build one skill from **your own** codebase.
 | [obsidian-vault](recipes/obsidian-vault/RECIPE.md) | skill | Sets up an Obsidian vault of your own notes, fills it, keeps it current and looks things up in it cheaply. |
 | [path-rules](recipes/path-rules/RECIPE.md) | skill | Writes rule files that load only when Claude works on matching files, from your team's own rules. |
 | [mistakes-to-rules](recipes/mistakes-to-rules/RECIPE.md) | skill | Turns repeat or costly review comments into rules you accept one at a time. |
+| [claude-md](recipes/claude-md/RECIPE.md) | knowledge | Adds a few working rules to your own CLAUDE.md, each one shown to you before it is written. |
+| [repo-setup](recipes/repo-setup/RECIPE.md) | skill | Checks a repo's Claude Code setup and fixes the riskiest gaps, so long tasks can be trusted. |
 
 ## Build order
 
@@ -40,6 +42,8 @@ Build one at a time and check it works before the next. Later ones use what earl
 11. `software-factory`: after the story skills, because it calls them and can use the log one.
 12. `path-rules`: splits the rules you already have, so each loads only where it applies. Any time after step 1.
 13. `mistakes-to-rules`: adds rules from review comments into the places `path-rules` set up.
+14. `claude-md`: a few working rules for your own `CLAUDE.md`. Any time.
+15. `repo-setup`: checks one repo's setup and fixes the riskiest gaps. Best after `software-factory`, whose check script it reuses.
 
 ## Claude Code links
 

@@ -1,6 +1,6 @@
 ---
 name: mistakes-to-rules
-version: 1
+version: 2
 builds: skill
 summary: Turns repeat or costly review comments into rules you accept one at a time.
 ---
@@ -22,6 +22,8 @@ Build a skill that reads the review comments on a finished change and proposes r
 
 ## Build
 The skill must:
+- count reverted changes as a source too;
+- when a test or a lint rule can catch the mistake, propose that instead of a written rule;
 - check existing rules first and never propose one that is already there;
 - show each proposal as a numbered line: the rule, the comment it came from, where it would go, most costly first;
 - write only the numbers the user accepts, in the place F3 names, under the matching paths;

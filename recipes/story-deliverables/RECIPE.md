@@ -1,6 +1,6 @@
 ---
 name: story-deliverables
-version: 4
+version: 5
 builds: skill
 summary: Three matching outputs per story: a plan, a PDF for reviewers and a private PDF for the author.
 ---
@@ -43,6 +43,8 @@ One `SKILL.md` in `~/.claude/skills/<skill-name>/`, with front matter (`name`, a
 Copy the two files into a `scripts/` folder in that skill. Change only the step that makes the PDFs, so that it writes `story.json` as `FORMAT.md` describes and runs the script. Set the labels at the top of the script to match the rules and examples already there. Back the skill up, show the difference and get a yes. Then run one finished story both ways and compare the PDFs before keeping the change.
 
 Size limit: 700 words for `SKILL.md`.
+
+The skill also says: after tests pass and before the PDFs are written, invoke the `/code-review` skill at medium effort (never `ultra`, which can bill extra) if it is available, and `/security-review` when the change touches sign-in, permissions, user input or personal data. Fix or list each finding.
 
 ## Test
 | try this | pass looks like |

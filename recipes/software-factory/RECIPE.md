@@ -1,6 +1,6 @@
 ---
 name: software-factory
-version: 7
+version: 8
 builds: agent
 summary: Takes a story from the ticket through sharpening, planning, building and review with five agents.
 ---
