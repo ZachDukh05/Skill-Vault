@@ -1,6 +1,6 @@
 ---
 name: story-sharpen
-version: 3
+version: 4
 builds: skill
 summary: Turns a whole story, attachments included, into a senior developer's prompt, originals kept.
 ---
@@ -39,6 +39,7 @@ One file, `SKILL.md`, with front matter (`name`, and a `description` with the Go
 > Then, for every output field the ACs name: which layer produces the value (times from an injectable clock), and does the existing type already carry it? If not, say where it gets added and what that means for release order.
 > Which inputs or failures fit none of the ACs' categories? List them as questions.
 > Tag technical facts `[ref: file]`, `[seen in code]` or `[guess: verify]`. "Already exists" taken from a document stays `[guess: verify]` until seen in code. If it is in neither, write NOT VISIBLE and what to check.
+> If a screenshot or mock-up is marked up, ask for exactly the marked changes and say that everything not marked stays as it is.
 > List conflicts (story against docs or code, AC wording against what the system can do, overlapping stories). Never resolve them silently.
 
 3. **Output**, word for word:

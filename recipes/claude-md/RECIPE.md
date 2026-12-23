@@ -1,6 +1,6 @@
 ---
 name: claude-md
-version: 1
+version: 2
 builds: knowledge
 summary: Adds a few working rules to your own CLAUDE.md, each one shown to you before it is written.
 ---
@@ -23,8 +23,9 @@ None.
 Show each rule below as a numbered line, marked new, already covered, or clashes with (file and line). Write only the numbers the user accepts, at the end of `~/.claude/CLAUDE.md`, under the heading "How I work".
 
 > - Before you call a change done, run a real check that exercises it, such as the build or the tests, because a syntax check proves little. If none can run, say which one you skipped and why.
-> - Run the tests for what you changed once, and the full set once at the end if it is safe to run. Re-running what already passed costs time.
+> - Run the tests for what you changed once, and the full set once at the end if it is safe to run. Re-running what already passed costs time. For a hard-to-reproduce bug or a risky change such as a migration, check as much as you need to.
 > - When a step does not need my input, keep going. Stop and ask before anything that deletes data, throws away uncommitted work, or changes something outside this repository.
+> - Say in a sentence what you plan to do before you start, and give a short update when you change plan or start something slow, so I can stop you early.
 > - Do what I asked. List other things you notice at the end and leave them alone.
 > - When I correct you, offer one line to add here so it does not happen again.
 
