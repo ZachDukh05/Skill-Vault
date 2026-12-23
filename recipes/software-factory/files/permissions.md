@@ -60,7 +60,7 @@ Change `~/claude-work` if the work folder is somewhere else. Then add to `allow`
 
 Never allow a test command that connects to a database or service unless it is confirmed to be a non-production one.
 
-Add `deny` lines in the same shape for the commands this workspace uses to publish packages, deploy and change database schemas.
+Add `deny` lines in the same shape for the commands this workspace uses to publish packages, deploy and change database schemas. A script is denied only as typed, so for each of those scripts also deny the `powershell -File <script>` and `pwsh -File <script>` forms, and never allow `powershell *` or `bash *` as a whole.
 
 Add one `deny` line for each ticket, pipeline or database tool that changes something, written as `mcp__<server>__<tool>`.
 

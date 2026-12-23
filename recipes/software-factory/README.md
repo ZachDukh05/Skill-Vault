@@ -28,7 +28,7 @@ It does not quiz you. The plan and hand-over explain things in plain English, an
 
 ## Two safety hooks
 
-- **Tests before "done":** the builder cannot hand a step back while the build or unit tests fail. After 3 tries it stops and says so.
+- **Tests before "done":** a hook sends the builder back while the build or unit tests fail, up to 3 times. In auto mode the builder's report can arrive before the hook runs, so the verifier checks again.
 - **No data changes:** a check stops SQL that changes or deletes data, and targets not known to be DEV or QA. It only reads text, so it can be got around. Ask for a read-only database login.
 
 Your work Claude tests each on a harmless sample and shows you before turning it on.

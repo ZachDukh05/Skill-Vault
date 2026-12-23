@@ -4,20 +4,22 @@
 //   node vault.mjs check          broken links, notes that share a name, missing summaries, sources that are gone
 //   node vault.mjs stale          notes whose source files changed since the note was last checked
 //   node vault.mjs stamp <note>   record that a note was just checked against its sources ("all" for every note)
-// Run it from the vault folder, or add --vault <folder>.
+// It works on the folder it sits in, or add --vault <folder>.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 
 const args = process.argv.slice(2);
 const at = args.indexOf('--vault');
-const vault = path.resolve(at >= 0 ? args.splice(at, 2)[1] : '.');
+const vault = path.resolve(at >= 0 ? args.splice(at, 2)[1] : path.dirname(fileURLToPath(import.meta.url)));
 if (!fs.existsSync(path.join(vault, 'AGENTS.md'))) {
   console.error(`${vault} has no AGENTS.md, so it does not look like the vault.`);
   process.exit(1);
 }
 const stampsFile = path.join(vault, '.vault', 'sources.json');
-const read = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+// The BOM that Notepad and Windows PowerShell add would hide a note's front matter.
+const read = file => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
 
 function list(folder = '') {
   return fs.readdirSync(path.join(vault, folder), { withFileTypes: true }).flatMap(entry => {
@@ -86,6 +88,7 @@ function check() {
   }
   for (const { rel, meta } of notes()) {
     if (rel.startsWith('Wiki/') && !meta.summary) problems.push(`no summary: ${rel}`);
+    for (const ref of unwatched(meta)) problems.push(`not a full path, so never checked: ${ref} in ${rel}`);
     for (const source of sources(meta)) if (hash(source) === 'gone') problems.push(`source is gone: ${source} in ${rel}`);
   }
   console.log(problems.length ? problems.join('\n') : 'all OK');
@@ -94,6 +97,8 @@ function check() {
 // "ref" holds full paths of files the note is based on. "file::word" watches only the lines with that word, which suits
 // one big glossary file. Anything that is not a full path (a ticket id, a URL) is skipped.
 const sources = meta => [].concat(meta.ref || []).filter(ref => ref && path.isAbsolute(ref));
+// A relative or "~" path looks watched but is not, so check reports it.
+const unwatched = meta => [].concat(meta.ref || []).filter(ref => /^(~|\.{1,2}[\\/])|^[^:]*[\\/].*\.\w+(::.*)?$/.test(ref) && !path.isAbsolute(ref));
 function hash(source) {
   const [file, word] = source.split('::');
   if (!fs.existsSync(file)) return 'gone';

@@ -1,13 +1,13 @@
 ---
 name: knowledge-rewrite
-version: 4
+version: 6
 builds: skill
 summary: A skill that rewrites your existing knowledge skill from live code, keeping its name and a backup.
 ---
 # knowledge-rewrite
 
 ## Goal
-Build a small second skill, suggested name `knowledge-rewrite`, that teaches Claude Code to rewrite the knowledge skill you already have. The knowledge skill keeps its name, place and trigger, and the old version is backed up first. The new version has one short page per business function, each step tied to a real method, so a script can flag what went stale. `knowledge-rewrite` triggers on "rewrite my knowledge skill", never on ordinary questions about the system. Keeping the rewritten skill up to date is a separate recipe, `knowledge-refresh`. Good means nothing useful is lost, every claim about code points at code, and the old version can be put back with one copy.
+Build a small second skill, suggested name `knowledge-rewrite`, that teaches Claude Code to rewrite the knowledge skill you already have. The knowledge skill keeps its name, place and trigger, and the old version is backed up first. The new version has one short page per business function, each step tied to a real method, so a script can flag what went stale. `knowledge-rewrite` triggers on "rewrite my knowledge skill", never on ordinary questions about the system. Keeping the rewritten skill up to date is a separate recipe, `knowledge-refresh`. Good means nothing useful is lost, every claim about code points at code, and the old version can be put back from the backup.
 
 ## Find
 | id | find | where to look | if not found |
@@ -36,18 +36,18 @@ One skill in `~/.claude/skills/knowledge-rewrite/`: `SKILL.md` and a copy of `co
 >    - **Example file**: leave it where it is.
 >    - **Log or history**: list it and ask the user whether to keep it.
 >    A rule that only describes the old file layout, such as a routing table, is replaced; show old and new in the ledger.
-> 3. **Clean copies.** Clone each repo on its default branch into the folder the user chose. Never read feature branches as fact. If a repo has no default branch, ask which branch to trust; if it has no commits, copy its files and list it as a snapshot.
+> 3. **Clean copies.** Clone each repo on its default branch into the folder the user chose. Never read feature branches as fact. If several "repos" are folders of one repo, clone it once and list the folders in the config. If a repo has no default branch, ask which branch to trust; if it has no commits, copy its files and list it as a snapshot.
 > 4. **Script.** Copy `codemap.mjs` into `DRAFT`, write `codemap.config.json` beside it with full paths to the clean copies, and run `node DRAFT/codemap.mjs scan`. Search the code yourself for five endpoints, five calls between services and five tables, or all there are. If the map misses any, extend the script's patterns and scan again. List what is still missed as a known gap.
-> 5. **Pilot.** Write `cards/<function>.md` for the two chosen functions, 600 words at most each: what it does in plain English, the click path, what comes before and after, new words, a step table (what happens; hop: in process, HTTP, message, background job, database, cache or file; code), rules that are easy to break, what the user sees on failure, the test to run, and what was not verified. Each step names the code as `[code: Repo/path/File#Class.Method]`, from the screen down to the table. Then run `node DRAFT/codemap.mjs stamp` and `check`; every anchor must be OK.
-> 6. **Compare.** Ask "What happens when a user does X?" for each pilot function, once in a fresh session using only `DRAFT` and once using the live skill. Report correct steps, wrong claims and tokens for both, then wait for a yes. If the draft is not better, stop.
+> 5. **Pilot.** Write `cards/<function>.md` for the two chosen functions, 600 words at most each: what it does in plain English, the click path, what comes before and after, new words, a step table (what happens; hop: in process, HTTP, message, background job, database, cache or file; code), rules that are easy to break, what the user sees on failure, the test to run, and what was not verified. Each step names the code as `[code: Repo/path/File#Class.Method]`, from the screen down to the table, writing "not found" for a hop that is not there. Every claim about code carries an anchor. Then run `node DRAFT/codemap.mjs stamp` and `check`; every anchor must be OK.
+> 6. **Compare.** Ask "What happens when a user does X?" for each pilot function, once in a fresh session using only `DRAFT` and once using the live skill. Report correct steps, wrong claims and tokens for both, then wait for a yes. If the draft is not better, stop. If you cannot open a fresh session, give the user both prompts and wait.
 > 7. **The rest.** One function at a time, most used first, marking each ledger line done. `node DRAFT/codemap.mjs coverage` lists what no card mentions.
-> 8. **Swap.** `SKILL.md` keeps its `name` and `description`. It holds a table of functions in process order linking the cards, a line per repo, known gaps, one line per file in `rules/` saying when to read it, and the reading rules below. Show the user the ledger with no line unfinished, everything dropped, and any other skill that points at a file that moved. After a yes, replace the live folder with `DRAFT` and run `check` there.
+> 8. **Swap.** `SKILL.md` keeps its `name` and `description`. It holds a table of functions in process order linking the cards, a line per repo, known gaps, one line per file in `rules/` saying when to read it, and the reading rules below. `DRAFT` began as a copy, so first delete from it every old file except example files and `SKILL.md`: text to keep must already be in `cards/` or `rules/`, including "not from code" knowledge and history the user wants. An old file left in place keeps its stale claims live. Move `REWRITE-LEDGER.md` out, beside the backup folder, because it quotes the dropped claims. Show the user the ledger with no line unfinished, everything dropped, and any other skill that points at a file that moved. After a yes, replace the live folder with `DRAFT` (delete the live folder first; never copy on top of it) and run `check` there. Restoring works the same way: delete, then copy the backup.
 >
 > **Reading rules** to put in the rewritten `SKILL.md`, with `SKILL_DIR` as its real full path:
 >
 > - Find the function in the table and read that one card. Read a second only if the first points to it.
-> - Before planning or changing code, run `node SKILL_DIR/codemap.mjs check`. If it flags your card, read the code instead.
-> - Run `node SKILL_DIR/codemap.mjs show <card>` to see the code behind a card.
+> - Before answering from a card, planning or changing code, fast-forward the clean copies, then run `node "SKILL_DIR/codemap.mjs" check`. Without the update it says OK about old code. If it flags your card, read the code instead.
+> - Run `node "SKILL_DIR/codemap.mjs" show <card>` to see the code behind a card.
 > - Before editing a method, find its callers in every repo. Before creating something new, search for one to extend.
 > - Mark each claim "saw", "guess" or "not from code". Code on the default branch is not proof of what is deployed.
 >

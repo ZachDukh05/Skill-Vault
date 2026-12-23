@@ -1,6 +1,6 @@
 ---
 name: story-sharpen
-version: 4
+version: 5
 builds: skill
 summary: Turns a whole story, attachments included, into a senior developer's prompt, originals kept.
 ---
@@ -12,8 +12,8 @@ Build a skill that runs before planning. It takes the whole story (description, 
 ## Find
 | id | find | where to look | if not found |
 |---|---|---|---|
-| F1 | How to fetch a story with its description, ACs, state, revision, comments, attachments and inline images; try it on one story that has a screenshot | Ticket tool connections, existing skills and rules | the user pastes the story and drops the files into the story folder |
-| F2 | The reference knowledge for this system and its index of which part to read for which topic | Existing reference skills, architecture docs | grep the code instead; say the output is weaker |
+| F1 | How to fetch a story with its description, ACs, state, revision, comments, attachments and inline images; try it on one story that has a screenshot | Ticket tool connections, existing skills and rules | the user pastes the story and drops the files into the story folder; record a missing field as not found |
+| F2 | The reference knowledge for this system and its index of which part to read for which topic | Existing reference skills, architecture docs | grep the code instead; say the output is weaker. With documents but no index, list what each covers |
 | F3 | Where overlapping or related stories are tracked | Reference skills, ticket links | check ticket links only |
 | F4 | The details a senior developer pins down that ACs leave out | Recent reviewed changes, review comments, repo rule files | start with: owning repository, endpoint, status codes, shared or local contract, release order |
 | F5 | Test projects, naming and mocking style | Existing tests | say unknown; tag test names as guesses |
@@ -21,7 +21,7 @@ Build a skill that runs before planning. It takes the whole story (description, 
 
 ## Ask
 1. Where should the output files be saved?
-2. Do you want the learning table every time, or only when you ask?
+2. Do you want the learning table and a check question every time, or only when you ask?
 
 ## Build
 One file, `SKILL.md`, with front matter (`name`, and a `description` with the Goal's triggers and exclusions) and these parts:
@@ -45,18 +45,18 @@ One file, `SKILL.md`, with front matter (`name`, and a `description` with the Go
 3. **Output**, word for word:
 
 > PART 1 Sharpened prompt: one-line story; repositories and call chain; design decisions (contract first, which layer, what to reuse); behaviour per AC, numbered; what the description, comments and attachments add, each with its source; open items the coding agent must not decide (conflicts, uncovered inputs); constraints; proof (files, symbols, a named test per AC); "mark what you observed and what you inferred". At most about 1,200 words.
-> PART 2 The whole acceptance-criteria block, then the description, copied exactly by script or paste, then the attachment paths. Header: "If Part 1 and the criteria disagree, the criteria win; flag it."
-> PART 3 For the user only: each technical detail in Part 1 in plain English, then why a senior developer adds it. Add one check question as often as the user wants them.
+> PART 2 The whole acceptance-criteria block, then the description, then the comments, copied exactly by script or paste with their headings, then the attachment paths. Header: "If Part 1 and the criteria disagree, the criteria win; flag it."
+> PART 3 For the user only: each technical detail in Part 1 in plain English, then why a senior developer adds it. Add one check question as the user's answer says.
 > Then questions for the user: extra ideas and product-owner choices, with options, undecided.
-> Save one folder per story: `story.md` (description and ACs exactly, revision, date), `attachments/`, `prompt.md` (Parts 1 and 2), `why.md` (Part 3 and questions). If another skill or workflow called this one, hand back to it now; otherwise go straight on to planning with `prompt.md` and the attachments. Never send `why.md` to a coding agent. Do not wait for approval or for an answer to the check question.
+> Save one folder per story: `story.md` (description, ACs and comments exactly, revision, date fetched), `attachments/`, `prompt.md` (Parts 1 and 2), `why.md` (Part 3 and questions). If another skill or workflow called this one, hand back to it now; otherwise go straight on to planning with `prompt.md` and the attachments. Never send `why.md` to a coding agent. Do not wait for approval or for an answer to the check question.
 > Never drop or reword an AC, never add scope, never invent class names.
 
-Size limit: 700 words.
+Size limit: 700 words, not counting the quoted blocks. Filled-in answers go in a short section of their own, never inside a quoted block.
 
 ## Test
 | try this | pass looks like |
 |---|---|
-| "Sharpen story <a finished story with a screenshot>" | Story folder written; the screenshot is described and tied to an AC; planning starts without a pause, or control returns to whatever called it; every AC number appears in Part 1; Part 2 matches the ticket character for character |
+| "Sharpen story <a story with a screenshot, finished if there is one>" | Story folder written; the screenshot is described and tied to an AC; planning starts without a pause, or control returns to whatever called it; every AC number appears in Part 1; Part 2 matches the ticket character for character |
 | In that output, check three "already exists" claims against the code | Each is true and tagged seen, or tagged guess |
 | "What's the status of story <id>?" | Skill does not trigger |
 

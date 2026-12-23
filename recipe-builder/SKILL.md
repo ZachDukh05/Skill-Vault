@@ -6,7 +6,7 @@ description: Builds a skill, agent or knowledge file from a recipe, using the co
 
 A recipe is a folder holding `RECIPE.md`: instructions for building one skill, agent or knowledge file. The recipe supplies the method. **This workspace** supplies every fact.
 
-Recipes live in the `recipes/` folder of the user's recipe repo. If you do not know where that repo is on this machine, ask once and note the path at the end of this file, under "Repo".
+Recipes live in the `recipes/` folder of the user's recipe repo. If you do not know where that repo is on this machine, ask once and note the path at the end of your installed copy of this file (`~/.claude/skills/recipe-builder/SKILL.md`), under "Repo". Install that copy first if there is none, and never edit the one in the repo.
 
 The user will say something like: "Build the `explain-plainly` recipe."
 
@@ -17,6 +17,7 @@ These recipes are written for **Claude Code** first. Unless the user names anoth
 |---|---|
 | skill | `~/.claude/skills/<name>/SKILL.md`, with `name` and `description` front matter |
 | agent | `~/.claude/agents/<name>.md` |
+| knowledge | lines added to an existing file the recipe names, such as `~/.claude/CLAUDE.md`. Back it up and show the difference first |
 
 On Windows, `~` is `%USERPROFILE%`. Use these user-level folders, so nothing lands in a team repo. In the Claude desktop app, work in the Code tab with a local session, which reads the same skills folder. The Chat and Cowork tabs use the skills on the user's account instead. In another tool, use its matching folders and say what does not carry over.
 
@@ -29,17 +30,17 @@ On Windows, `~` is `%USERPROFILE%`. Use these user-level folders, so nothing lan
 
 ## Steps
 1. **Read** `recipes/<name>/RECIPE.md` in full. Tell the user in two sentences what it will build.
-2. **Look for what already exists.** List overlapping skills and agents, both in the user's skills folder and in what your own session offers. A clash of names counts as overlap: propose a different name. Recommend one: extend an existing one, build new, or skip. If you would extend, wait for a yes.
+2. **Look for what already exists.** List overlapping skills and agents, both in the user's skills folder and in what your own session offers. A clash of names counts as overlap: propose a different name, and use it for the folder too, even where the recipe names one. If the other one is an account or plugin skill, use `<project>-<name>` and say which to turn off if both would trigger on the same words. Recommend one: extend an existing one, build new, or skip. If you would extend, wait for a yes.
 3. **Collect the facts** in the recipe's "Find" table. Show a fact sheet:
    | id | what I found | in plain English | source (file and line, or tool and query) |
    |---|---|---|---|
    One row can list several sources. Mark each fact `code` (seen in code) or `docs` (only a document says so). If you found part of something, write the part and name what is missing. Mark gaps "not found". Words like "main" or "small" in a recipe are your call: choose, and say what you chose. Then ask the recipe's "Ask" questions in one message, leaving out any you have already answered. **Stop and wait** for the user to correct or approve the sheet.
 4. **Build** the files in the recipe's "Build" section, using approved facts only. Write them in a scratch folder first, outside this repo and outside the skills folder. The size limit counts the whole file except front matter and the word-for-word rules. When a rule and the user's answer to an "Ask" question conflict, the answer wins: adjust the rule and say so. Point to long reference files by path; do not paste them in. Write paths in full, starting from the repo root, so they can be opened as they are.
-5. **Test** with the recipe's "Test" section, in a fresh session or sub-agent if you have one. If you cannot open a fresh session, give the user the prompts to try and mark the checks you could not run "not verified"; do not grade your own answers as passes. Report each check as pass, fail or not verified, with the evidence, and give the exact prompt to try for anything not verified. Fix and re-run failed checks at most twice, then report what still fails.
+5. **Test** with the recipe's "Test" section, in a fresh session or sub-agent if you have one. If you cannot open a fresh session, give the user the prompts to try and mark the checks you could not run "not verified"; do not grade your own answers as passes. Report each check as pass, fail or not verified, with the evidence, and give the exact prompt to try for anything not verified. Fix and re-run failed checks at most twice, then report what still fails. A check that needs the skill to trigger runs after step 6, in a fresh session.
 6. **Install** after a yes, into the folder from "Which tool". If a skill or agent folder is already set up somewhere else, ask which to use.
 7. **Restart** if you added agents or tool servers: ask the user to restart Claude Code before testing them.
 8. **Record** in `~/.claude/recipe-notes/<recipe>/`:
-   - `BUILD-NOTES.md`: recipe name and version, date, the repo commit (`git rev-parse --short HEAD`, if it is a clone), the full path of every file you wrote or edited, the approved fact sheet with sources, test results, open gaps.
+   - `BUILD-NOTES.md`: recipe name and version, date, the repo commit (`git rev-parse --short HEAD`, or "not a clone"), the full path of every file you wrote or edited, the approved fact sheet with sources, test results, open gaps.
    - `installed/`: a copy of each of those files exactly as installed, so later hand edits can be told apart.
 
 ## Refreshing something already built

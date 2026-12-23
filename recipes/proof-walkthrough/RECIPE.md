@@ -1,6 +1,6 @@
 ---
 name: proof-walkthrough
-version: 2
+version: 3
 builds: skill
 summary: Tests a change in the running app and writes a PDF that explains every click, input and output.
 ---
@@ -38,20 +38,23 @@ One skill in `~/.claude/skills/proof-walkthrough/`: `SKILL.md` and a copy of `bu
 > - This step tests. It never changes product code. A failure is recorded as FAIL and reported.
 >
 > ### 1. Decide what to test
-> Read the story's criteria and the diff. List scenarios: the normal path, each error the user can hit, permission or role limits, and the nearest thing that should be unchanged. Each criterion gets a scenario, or `NOT TESTED` with the reason and how someone could check it (a log, a read-only query, a unit test). Show the list in a few lines and carry on.
+> Read the story's criteria and the diff. With no change yet, call the run a baseline. PASS always means the criterion is met, not only that you saw what happens now.
+>
+> If the app has no screen to drive, say so and ask: use the API's own test page, or report NOT TESTED. Never present a developer page as the product screen. List scenarios: the normal path, each error the user can hit, permission or role limits, and the nearest thing that should be unchanged. Each criterion gets a scenario, or `NOT TESTED` with the reason and how someone could check it (a log, a read-only query, a unit test). Show the list in a few lines and carry on.
 >
 > ### 2. Folder
 > Outside every repo: `<work folder>/<story id>/proof-<yyyy-mm-dd-hhmm>/` with `inputs/`, `outputs/`, `screenshots/`, `steps.json`, and the finished `proof.pdf`. A new run gets a new folder.
 >
 > ### 3. Run it
-> Use the Playwright tools.
+> Use the Playwright tools, or the Playwright package if only that is installed.
 > - To start the app, use the project's own run or verify skill if it has one. If not, and the `/run` skill is available, invoke it. Ask before committing any file it writes.
 > - Start at the home page and reach the screen by clicking, as a person would. Do not jump to a deep link.
 > - Before each screenshot, box the thing to click or read: run `el => { el.style.outline = '4px solid #e11'; el.style.outlineOffset = '3px' }` on it, take the screenshot, then clear the outline. Name files `screenshots/01-short-name.png`.
 > - One step per screen change, each with one screenshot. A route already shown can be one step. Also capture the result after the last action.
 > - Read the page text and the network requests. Write what you actually saw.
 > - Make input files in `inputs/`, one per behaviour being tested, named for what it tests (`bad-blank-cell.csv`). Keep each as small as possible.
-> - Save every download into `outputs/`, then open it and read it. A saved file you have not opened proves nothing.
+> - Check that the parts that run locally can reach each other. If a stand-in is needed, ask first and print it in the banner.
+> - Save every download, and every response or file that proves a result, into `outputs/`, then open it and read it. A saved file you have not opened proves nothing.
 >
 > ### 4. steps.json
 > Write it as you go, in plain English. Define each app word the first time.
