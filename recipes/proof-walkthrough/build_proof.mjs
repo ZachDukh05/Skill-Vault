@@ -114,7 +114,7 @@ const browsers = [env.BROWSER,
   "/usr/bin/chromium", "/usr/bin/google-chrome", "/usr/bin/microsoft-edge"].filter((p) => p && existsSync(p));
 if (!browsers.length) { console.error(`No Edge or Chrome found. Set BROWSER, or print ${htmlPath} to PDF by hand.`); process.exit(2); }
 rmSync(pdf, { force: true });
-const flags = ["--headless=new", "--disable-gpu", "--no-pdf-header-footer", `--print-to-pdf=${pdf}`, pathToFileURL(htmlPath).href];
+const flags = ["--headless=new", "--disable-gpu", "--no-pdf-header-footer", "--disable-background-networking", "--disable-component-update", `--print-to-pdf=${pdf}`, pathToFileURL(htmlPath).href];
 if (process.getuid?.() === 0) flags.unshift("--no-sandbox");
 const run = spawnSync(browsers[0], flags, { encoding: "utf8", timeout: 120000 });
 if (!existsSync(pdf)) { console.error("Printing failed:\n" + (run.stderr || run.error)); process.exit(2); }

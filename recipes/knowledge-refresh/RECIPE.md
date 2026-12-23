@@ -1,6 +1,6 @@
 ---
 name: knowledge-refresh
-version: 2
+version: 3
 builds: skill
 summary: Keeps a rewritten knowledge skill true: finds what changed in the code and fixes only those pages.
 ---
@@ -24,14 +24,16 @@ One `SKILL.md` in `~/.claude/skills/knowledge-refresh/`, with front matter (`nam
 
 > 1. Note the commits in `SKILL_DIR/map/index.md`. Fast-forward the clean copies. Never refresh from a working copy or a feature branch.
 > 2. Run `node SKILL_DIR/codemap.mjs scan`, then `check`, then `coverage`. These use no AI.
-> 3. Read `wrong-pages.md` beside this file, if it exists. If `check` says all OK, `coverage` lists nothing new and that file lists nothing, go to step 7.
+> 3. Read `wrong-pages.md` and `known-gaps.txt` beside this file, if they exist. If `check` says all OK, `coverage` lists nothing that is not already in `known-gaps.txt`, and `wrong-pages.md` lists nothing, go to step 7.
 > 4. For each CHANGED, MOVED or MISSING line, read the difference since the noted commit and correct that card only. Then run `node SKILL_DIR/codemap.mjs stamp <card>`. Never stamp a card you have not re-read.
 >    For each line in `wrong-pages.md`, check that card against the code, correct it, stamp it and remove the line. A line you cannot confirm stays, and you say so.
 > 5. Read the other changes in those cards' folders since the noted commit: `check` sees only anchored methods.
-> 6. Add each new entry point to a card, or ask the user before ignoring it. Update the function table and glossary to match.
+> 6. Add each new entry point to a card, or ask the user before ignoring it. Update the function table, and the glossary if there is one, to match. Write what the user chose to leave out, and the known gaps, into `known-gaps.txt` beside this file.
 > 7. If `extras.md` sits beside this file, follow it.
 > 8. Do not edit the files in the knowledge skill's `rules/` folder unless the user asks.
 > 9. Report in five lines what changed in the system and which cards moved. Do not keep a log in the knowledge skill.
+
+Create `known-gaps.txt` beside `SKILL.md` from the known gaps listed in the knowledge skill and the entry points `coverage` lists now, after showing the user the list.
 
 If F3 exists, copy the approved steps into `extras.md` beside `SKILL.md`, word for word apart from file paths, and point out any step that expects the old file layout. Say that this skill replaces the older one, and archive it only after a yes. Then offer to add this rule to the user-level `~/.claude/CLAUDE.md`, showing it first and writing it only after a yes, with the real full path for `REFRESH_DIR`:
 

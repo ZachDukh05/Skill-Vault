@@ -1,6 +1,6 @@
 ---
 name: obsidian-vault
-version: 1
+version: 2
 builds: skill
 summary: Sets up an Obsidian vault of your own notes, fills it, keeps it current and looks things up in it cheaply.
 ---
@@ -35,13 +35,13 @@ Work in three stages and stop after each one for the user to look.
 
 | path | what goes in |
 |---|---|
-| `AGENTS.md` | The rules below, word for word, with real paths |
+| `AGENTS.md` | The rules below, word for word |
 | `CLAUDE.md` | One line: `@AGENTS.md` |
-| `Home.md` | The three habits (capture in today's note, say "update my vault" after a story, skim before a meeting), a learning order for the Q3 areas, links to the main notes |
+| `Home.md` | The three habits (capture in today's note, say "update my vault" after a story, skim before a meeting), a learning order for the Q3 areas, links to the main notes (added in stage 2, when they exist) |
 | `Me/Daily/`, `Me/Stories/`, `Me/Questions.md` | The user's own notes. Questions only a teammate can answer, as tick boxes |
 | `Wiki/Glossary/` | One note per term |
 | `Wiki/Processes/`, `Wiki/Click paths/`, `Wiki/Step chains/` | One note per business process, per screen action, per trip from page to database |
-| `Templates/Day.md`, `Templates/Story.md` | Day: working on, captures, one thing I can explain now. Story: plain English in one sentence, my guess at the step chain, what it really was, why it was built this way, a line for a meeting |
+| `Templates/Day.md`, `Templates/Story.md` | Front matter `type: day` or `type: story`, with `summary` and `updated`. Day: working on, captures, one thing I can explain now. Story: plain English in one sentence, my guess at the step chain, what it really was, why it was built this way, a line for a meeting |
 | `Boards.base` | Obsidian table views: terms where `know` is not `yes`, and stories |
 | `vault.mjs` | Copy it from this recipe folder unchanged |
 
@@ -53,14 +53,14 @@ In the vault's `.obsidian` folder set the core plugins daily notes (folder `Me/D
 >
 > **Who owns what.** `Me/` holds the user's words: add below them, never rewrite or delete them. `Wiki/` is yours to keep, but an edit the user made there wins. `Map.md` and `Wiki/Glossary.md` are written by `vault.mjs`: never edit them.
 >
-> **Writing a note.** One idea, short, plain English first, then the screen, then the step chain. Front matter: `type`, `summary` (one line), `aliases` (every other name people use), `topic`, `source`, `ref`, `updated`, and `know` on terms, left empty for the user. `source` is `code`, `card`, `doc`, `user` or `guess`. `ref` is a list of full paths, with forward slashes, of the cards or files the note rests on; for one entry in a big file write `path::word`. Never write a guess as fact. Update a note before adding one.
+> **Writing a note.** One idea, short, plain English first, then the screen, then the step chain. Front matter: `type`, `summary` (one line, in double quotes), `aliases` (every other name people use), `topic`, `source`, `ref`, `updated`, and `know` on terms, left empty for the user. `source` is `code`, `card`, `doc`, `user` or `guess`. `ref` is a list of full paths, with forward slashes, of the cards or files the note rests on; for one entry in a big file write `path::word`. Never write a guess as fact. Update a note before adding one.
 >
 > **Leave out** status lists, credentials, customer data, pasted code and pasted ticket text. Link to them.
 >
 > **Teach.** For each capture, ask the user to explain it first, then correct them, then write the note.
 
 **Stage 2: fill it.**
-1. Start with the Q3 areas: about 20 terms, two processes, one step chain and the user's three latest stories. Show them. Fix the style before going on.
+1. Start with the Q3 areas: about 20 terms, two processes, one step chain and the user's three latest stories, or as many as there are, open ones too. Show them. Fix the style before going on.
 2. Then every glossary term and business process in F2. Loop over the glossary with a script where it is a table, so no term is retyped. Merge terms that are the same thing under one note with aliases.
 3. Then the F3 stories: what changed, why, and what the user had to look up. Take the reasons from the plan or the review, and mark a reason you worked out yourself as a guess.
 4. Run `node vault.mjs map`, then `check`, fix what it lists, then `node vault.mjs stamp all`.
@@ -77,7 +77,7 @@ In the vault's `.obsidian` folder set the core plugins daily notes (folder `Me/D
 > 1. Read the newest notes in `VAULT/Me/Daily/` and the story in progress.
 > 2. Handle each capture that has no `->` after it as `AGENTS.md` says, then add `-> [[note]]` behind it.
 > 3. Finished a story? Fill in "what it really was" and "why" in its note from the final change.
-> 4. Run `node VAULT/vault.mjs map`, then `check`.
+> 4. Run `node VAULT/vault.mjs map`, then `check`, and `stamp` each note you wrote or corrected and checked against its sources just now.
 >
 > **Refresh my vault** (every two weeks, after the knowledge skill was refreshed)
 > 1. Run `node VAULT/vault.mjs stale`. This uses no AI. If nothing is stale, run `check` and stop.

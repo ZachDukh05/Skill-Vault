@@ -1,6 +1,6 @@
 ---
 name: explain-plainly
-version: 5
+version: 6
 builds: skill
 summary: Explains this workspace's code and business process to a learner, plain English first.
 ---
@@ -13,7 +13,7 @@ Build a skill that teaches the user how their own system works, so they can expl
 | id | find | where to look | if not found |
 |---|---|---|---|
 | F1 | The path one user action takes through the code, from screen to stored data, naming the real layers in order; if one end is not in the workspace (such as the screen), say which and start the chain where the code starts | Trace one small, real feature end to end; confirm with architecture docs | stop and ask for a feature to trace |
-| F2 | The main business process of the whole product, not only the traced feature, in order, in the words the team uses | Product docs, existing reference skills, menu or wizard order in the UI | ask |
+| F2 | The main business process of the whole product, not only the traced feature, in order, in the words the team uses | Product docs, existing reference skills, menu or wizard order in the UI | ask; if the user does not know, write that only the traced area is known |
 | F3 | Where terms and acronyms are defined | Glossary, onboarding docs, existing reference skills | say there is none; define terms from code and mark them as guesses |
 | F4 | Three to five language or framework patterns this code uses often that a newcomer would trip on | The files read for F1 | leave it out |
 
@@ -30,10 +30,10 @@ One file, `SKILL.md`, with front matter (`name`, and a `description` listing the
 
 > 1. Plain English first, in one or two sentences with no jargon. Technical detail after.
 > 2. Define every acronym and domain term the first time it appears.
-> 3. Tie it to the screen: what the user sees and clicks, and what comes before and after.
+> 3. Tie it to the screen: what the user sees and clicks, and what comes before and after. If the screen code is not here, say so once.
 > 4. Show the path as numbered steps. Name the real file or class and say in one plain line what it does.
-> 5. Explain non-obvious code line by line, and say why the approach fits the existing codebase. Never hand over only a finished diff.
-> 6. Mark each claim "saw" (read this session, with the file) or "guess".
+> 5. Explain non-obvious code line by line (for a long file, the method that decides, then a summary of the rest), and say why the approach fits the existing codebase. Never hand over only a finished diff.
+> 6. Mark each claim "saw" (read this session, with the file) or "guess", next to the claim and never once for a whole answer. Before saying what a call does, open the class that actually runs, not only the interface or the caller. If two steps look unconnected, say so.
 > 7. Compare new ideas to something the reader already knows.
 > 8. After a multi-step explanation, add a check question or a sentence for a meeting, in the form and as often as the reader chose. Answer first; hold the answer back only if they asked to be quizzed.
 > 9. When a change is small and low risk, offer to let the reader write it, then review it.
@@ -41,7 +41,7 @@ One file, `SKILL.md`, with front matter (`name`, and a `description` listing the
 
 4. **Patterns**: F4, one line each: the pattern, what it means, one file that uses it.
 
-Size limit: 500 words. The map points to files; it does not copy them.
+Size limit: 500 words, not counting the quoted blocks. The map points to files; it does not copy them.
 
 The skill also says, word for word:
 
@@ -51,7 +51,7 @@ The skill also says, word for word:
 | try this | pass looks like |
 |---|---|
 | "Walk me through what happens when a user saves" the feature traced for F1 | Opens in plain English, then numbered steps with files that exist, each claim marked saw or guess |
-| "What does X mean?" for a term from F2 | Defined in one or two sentences, with its place in the process |
+| "What does X mean?" for a term from F3 or the traced code | Defined in one or two sentences, with its place in the process |
 | "Rename this variable" | Skill does not trigger |
 
 ## Refresh

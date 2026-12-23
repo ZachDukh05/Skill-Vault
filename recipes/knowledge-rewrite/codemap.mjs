@@ -76,7 +76,7 @@ function findSymbol(src, ext, symbol) {
            : new RegExp(`(?:^|\\n)[ \\t]*(?:export\\s+)?(?:default\\s+)?(?:const|let|var|async|public|private)?\\s*${n}\\s*(?:=[^=]|:[^:\\n]+=|\\([^)]*\\)\\s*(?::[^{\\n]+)?\\{)`, 'g')];
     for (const [a, b] of ranges) for (const p of pats) {
       let r; const seg = m.slice(a, b);
-      while ((r = p.exec(seg))) { let s = a + r.index; while (m[s] === '\n') s++; next.push([s, ext === 'sql' ? b : endOfDecl(m, s)]); }
+      while ((r = p.exec(seg))) { let s = a + r.index; while (m[s] === '\n') s++; const e = ext === 'sql' ? b : endOfDecl(m, s); if (ext === 'cs') while (s > 0) { const q = m.lastIndexOf('\n', s - 2) + 1; if (!/^[ \t]*(\[.*\][ \t]*)?$/.test(m.slice(q, s - 1))) break; s = q; } next.push([s, e]); }
     }
     if (!next.length) return null;
     // drop ranges nested in, or equal to, an earlier one
@@ -143,7 +143,7 @@ function collect() {
       }
       for (const m of s.matchAll(/\.Map(Get|Post|Put|Delete|Patch)\(\s*"([^"]+)"/g)) add('endpoint', `${m[1].toUpperCase()} ${m[2].replace(/^\/(?=.)/, '')}`, m.index, '(minimal API)');
       for (const m of s.matchAll(/\.(Get|Post|Put|Delete|Patch)\w*Async\w*(?:<[^>\n]*>)?\(\s*\$?"([^"]+)"/g)) add('http call', `${m[1].toUpperCase()} ${m[2]}`, m.index, owner(m.index));
-      for (const m of s.matchAll(/\b\w*(?:http|client)\w*\.(Get|Post|Put|Delete|Patch|Send)\w*Async\w*(?:<[^>\n]*>)?\(\s*(?!\$?")([\w.]+)/gi)) add('http call', `${m[1].toUpperCase()} (URL built in code: ${m[2]})`, m.index, owner(m.index));
+      for (const m of s.matchAll(/\b\w*(?:http|client)\w*\.(Get|Post|Put|Delete|Patch|Send)\w*Async\w*(?:<[^>\n]*>)?\(\s*(?!\$?")([\w.]+)/gi)) if (!/\.SendMailAsync\s*\(/.test(m[0])) add('http call', `${m[1].toUpperCase()} (URL built in code: ${m[2]})`, m.index, owner(m.index));
       for (const m of s.matchAll(/HttpMethod\.(Get|Post|Put|Delete|Patch)\s*,\s*\$?"([^"]+)"/g)) add('http call', `${m[1].toUpperCase()} ${m[2]}`, m.index, owner(m.index));
       for (const m of s.matchAll(/\.(?:Publish|Send)(?:Async)?(?:<\s*([\w.]+)\s*>)?\(\s*(?:new\s+([\w.]+))?/g)) if (m[1] || m[2]) add('publishes', m[1] || m[2], m.index, owner(m.index));
       for (const m of s.matchAll(/\b(?:Enqueue|Schedule|AddOrUpdate|FromExpression)<\s*([\w.]+)\s*>/g)) add('job', m[1], m.index, owner(m.index));

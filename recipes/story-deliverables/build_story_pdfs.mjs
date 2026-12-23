@@ -12,7 +12,7 @@ const REVIEW_LABEL = "Design & Implementation Plan";
 const PRIVATE_LABEL = "PRIVATE VERSION";
 const PRIVATE_SUFFIX = "-PRIVATE";
 const CHECKLIST_HEADING = "Verification & Rollout Checklist";
-const BANNED_IN_REVIEW = [/\bAI\b/, /copilot|cursor AI|claude|\bLLM/i, /shareable|cheat ?sheet|private version/i, /\bpreviously\b/i, /base design|§/i, /[A-Z]:\\Users|\/home\/\w/];
+const BANNED_IN_REVIEW = [/\bAI\b/, /copilot|cursor AI|claude|\bLLM/i, /shareable|cheat ?sheet|private version/i, /\bpreviously\b/i, /base design|§/i, /[A-Z]:[\\/]Users|(?<![\w.\/-])\/(home|Users)\/[\w.-]+\/|file:\/\/\/(home|Users)\//];
 const MAX_CARD_LINES = 35;
 
 const args = process.argv.slice(2);
@@ -107,7 +107,7 @@ ${priv ? `<p class="say"><b>Say it out loud:</b> ${txt(s.say)}</p><p class="miss
 
 function html(priv) {
   const footer = `${d.id} · ${d.title}`.replace(/["\\]/g, "");
-  const tests = steps.filter(isTest).length;
+  const tests = new Set(steps.filter(isTest).map((s) => `${s.repo}/${s.file}`)).size;
   const meta = [["Branch", d.branch], ["Repositories", Object.keys(d.repos).join(" → ")],
     ...(priv ? [["Footprint", `${files.size - tests} production · ${tests} test files`], ["Architecture pattern", d.pattern]] : [])].filter(([, v]) => v);
   return `<!doctype html><meta charset="utf-8"><title>${esc(d.id)}</title><style>
@@ -123,7 +123,7 @@ code{font-family:Consolas,monospace;background:#eef2f9;padding:0 3px;border-radi
 table{border-collapse:collapse;width:100%} th,td{border:1px solid #d5dbe8;padding:4px 7px;text-align:left;vertical-align:top} th{background:#eef2f9} tr{break-inside:avoid}
 .two{display:flex;gap:10px}.two>div{flex:1;border:1px solid #d5dbe8;border-radius:6px;padding:6px 10px}
 p.b{margin:3px 0}
-.phase{background:#1f2a44;color:#fff;border-radius:5px;padding:5px 9px;margin:10px 0 7px;break-after:avoid}
+.phase{background:#1f2a44;color:#fff;border-radius:5px;padding:5px 9px;margin:10px 0 7px;break-inside:avoid;break-after:avoid}
 .step{border:1px solid #cfd6e4;border-radius:7px;padding:8px 10px;margin-bottom:9px;break-inside:avoid} .step p{margin:5px 0}
 .pills span{display:inline-block;font-weight:700;font-size:8pt;border-radius:4px;padding:1px 7px;margin-right:5px}.no{background:#111827;color:#fff}.repo{background:#dcfce7;color:#14532d}.st{background:#fef3c7;color:#78350f}
 .path{font:bold 8.5pt Consolas,monospace;margin-top:4px;overflow-wrap:anywhere}.hand{color:#2b5cab;font-size:8.5pt}
@@ -138,7 +138,7 @@ p.b{margin:3px 0}
 <h2>1. Business Goal &amp; End-to-End Flow</h2><div class="goal">${txt(d.goal)}</div>
 <div class="flow">${list(d.flow).map((h, i) => `<div class="box"><b>${i + 1}. ${txt(h.title)}</b><br>${txt(h.text)}</div>`).join("")}</div>
 <div class="outs">${list(d.outcomes).map((o) => `<div class="box ${o.kind}"><b>${txt(o.title)}</b><br>${txt(o.text)}</div>`).join("")}</div>
-<h2>2. Acceptance Criteria Walkthrough</h2><table><tr><th>AC</th><th>Requirement</th><th>How the design satisfies it</th></tr>${list(d.criteria).map((c) => `<tr><td><b>${esc(c.id)}</b></td><td>${txt(c.requirement)}</td><td>${txt(c.design)}</td></tr>`).join("")}</table>
+<h2>2. Acceptance Criteria Walkthrough</h2><table><tr><th>AC</th><th>Requirement</th><th>How the design satisfies it</th></tr>${list(d.criteria).map((c) => `<tr><td><b>${esc(c.id)}</b></td><td style="white-space:pre-line">${txt(c.requirement)}</td><td>${txt(c.design)}</td></tr>`).join("")}</table>
 <h2>3. Reuse &amp; Architecture Alignment</h2><div class="two"><div><b>What stays untouched</b>${bullets(d.untouched)}</div><div><b>Existing patterns &amp; helpers reused</b>${bullets(d.reused)}</div></div>
 <h2>4. File-by-File Flow (Steps 01–${String(steps.length).padStart(2, "0")})</h2>
 ${list(d.build_order).length ? `<p><b>Build and publish order:</b> ${d.build_order.map(txt).join(" &rarr; ")}</p>` : ""}
@@ -164,7 +164,7 @@ for (const [suffix, page] of [["", review], [PRIVATE_SUFFIX, html(true)]]) {
   const stem = join(outDir, `${d.id}-plan-and-flow${suffix}`);
   writeFileSync(stem + ".html", page);
   rmSync(stem + ".pdf", { force: true });
-  const flags = ["--headless=new", "--disable-gpu", "--no-pdf-header-footer", `--print-to-pdf=${stem}.pdf`, pathToFileURL(stem + ".html").href];
+  const flags = ["--headless=new", "--disable-gpu", "--no-pdf-header-footer", "--disable-background-networking", "--disable-component-update", `--print-to-pdf=${stem}.pdf`, pathToFileURL(stem + ".html").href];
   if (process.getuid?.() === 0) flags.unshift("--no-sandbox");
   const run = spawnSync(browser, flags, { encoding: "utf8", timeout: 120000 });
   if (!existsSync(stem + ".pdf")) { console.error(`Printing failed, see ${stem}.html\n${run.stderr || run.error}`); process.exit(2); }
