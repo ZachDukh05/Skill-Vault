@@ -20,6 +20,8 @@ Each recipe tells Claude Code how to build one skill from **your own** codebase.
 | [software-factory](recipes/software-factory/RECIPE.md) | agent | Takes a story from the ticket through sharpening, planning, building and review with five agents. |
 | [proof-walkthrough](recipes/proof-walkthrough/RECIPE.md) | skill | Tests a change in the running app and writes a PDF that explains every click, input and output. |
 | [obsidian-vault](recipes/obsidian-vault/RECIPE.md) | skill | Sets up an Obsidian vault of your own notes, fills it, keeps it current and looks things up in it cheaply. |
+| [path-rules](recipes/path-rules/RECIPE.md) | skill | Writes rule files that load only when Claude works on matching files, from your team's own rules. |
+| [mistakes-to-rules](recipes/mistakes-to-rules/RECIPE.md) | skill | Turns repeat or costly review comments into rules you accept one at a time. |
 
 ## Build order
 
@@ -35,7 +37,9 @@ Build one at a time and check it works before the next. Later ones use what earl
 8. `open-questions-teams`: reads the open items in your plans, so plans come first.
 9. `proof-walkthrough`: tests the finished change in the running app.
 10. `diagnose-from-logs`: needs your log tool. Build it any time after step 1.
-11. `software-factory`: last, because it calls the story skills above and can use the log one.
+11. `software-factory`: after the story skills, because it calls them and can use the log one.
+12. `path-rules`: splits the rules you already have, so each loads only where it applies. Any time after step 1.
+13. `mistakes-to-rules`: adds rules from review comments into the places `path-rules` set up.
 
 ## Claude Code links
 

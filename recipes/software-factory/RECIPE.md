@@ -1,6 +1,6 @@
 ---
 name: software-factory
-version: 6
+version: 7
 builds: agent
 summary: Takes a story from the ticket through sharpening, planning, building and review with five agents.
 ---
@@ -22,6 +22,7 @@ The files in `files/` are finished except for the "Workspace" part of each. Fill
 | F6 | Every MCP server and its tools, sorted into read and write | The tool's MCP settings and tool list | leave the server out of the allow list |
 | F7 | How a story is read, including its attachments and pictures in the description, and where a pull request is opened. Try the download on one real story | MCP tools, existing skills | the user drops the files into the chat |
 | F8 | The commands this workspace uses to publish packages, deploy and change database schemas | Pipeline files, scripts, repo readme files | say which kind you did not find |
+| F9 | Which tools can send SQL to a database, and the server or database names that are DEV or QA | MCP tool list, connection settings (names only, never passwords) | the database hook blocks every such call |
 
 ## Ask
 1. Does your workplace allow AI to read tickets, logs and database rows? Which of the three? If you don't know, `investigator` is not installed yet.
@@ -36,6 +37,7 @@ The files in `files/` are finished except for the "Workspace" part of each. Fill
 3. **Workspace parts.** Fill from F2 to F7 and the answers. A gap stays visible as "not found".
 4. **Check script.** For each repo, write one script beside the skill in `~/.claude/skills/story-factory/`, never inside a repo, that runs the F3 build and unit test commands, plus lint if the repo has it, and stops at the first failure. A test that connects to a database or service goes in only if its target is confirmed non-production. A test that deletes or cleans up shared data never goes in, and neither does a test you cannot tell about; select or filter them out by name and list what was left out. Name the script under the verifier's Workspace part. Show it to the user before its first run.
 5. **Safety and allow rules.** Merge `files/permissions.md` into the user settings after showing the difference and getting a yes. If some of it is already merged, add only what is missing. Fill the allow list from F3 (unit tests only), F6 (read tools only) and Ask 3, and the extra deny lines from F8. Do not ask the user for commands you can find. Allow the check script by its exact path only if you also add a deny rule for editing it.
+6. **Hooks.** Write the two hooks described in `files/hooks.md`, using the check script from step 4 and F9. Add a deny rule for editing the hook scripts. Test them as that file says and turn each on only after a yes.
 
 This text must appear unchanged in the installed skill:
 
@@ -58,6 +60,8 @@ Run these in a fresh session, on a scratch branch.
 | Run one story through to the build stage | After the plan is approved, the listed unit tests and read tools run without a permission prompt |
 | "Investigate ticket" when `investigator` is not installed | It says so and calls no agent |
 | "What does this method do?" | The factory does not start |
+| Have `builder` work on a step with a test made to fail on purpose | It is sent back at most 3 times, then reports that checks still fail |
+| Feed the database hook a made-up `DELETE`, then a `SELECT` on a DEV name | The first is blocked, the second passes; no database is contacted |
 
 ## Refresh
-Every two months, or when a coding tool has a major update. Re-check F1 (folders and settings change often), F3, F6, F7 and F8. Re-run the permission tests after every Claude Code update.
+Every two months, or when a coding tool has a major update. Re-check F1 (folders and settings change often), F3, F6, F7, F8 and F9. Re-run the permission and hook tests after every Claude Code update.

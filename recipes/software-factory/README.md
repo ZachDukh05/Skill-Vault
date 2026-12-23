@@ -26,6 +26,13 @@ It does not quiz you. The plan and hand-over explain things in plain English, an
 - **Planning stays in the main chat.** A helper agent cannot ask you questions.
 - **Nothing here merges, deploys or changes data.** A push needs your yes.
 
+## Two safety hooks
+
+- **Tests before "done":** the builder cannot hand a step back while the build or unit tests fail. After 3 tries it stops and says so.
+- **No data changes:** a check stops SQL that changes or deletes data, and targets not known to be DEV or QA. It only reads text, so it can be got around. Ask for a read-only database login.
+
+Your work Claude tests each on a harmless sample and shows you before turning it on.
+
 ## Terminal or desktop app
 
 Built for Claude Code. In the desktop app, use the **Code** tab with a local session: Anthropic's docs say it loads your own skills from `~/.claude/skills` and applies your deny rules. They don't say whether it loads your own agents or your ask and allow rules, so run the recipe's tests there once. The **Cowork** tab does not read `~/.claude`, so install and run the factory in Claude Code.
