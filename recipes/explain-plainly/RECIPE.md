@@ -1,6 +1,6 @@
 ---
 name: explain-plainly
-version: 4
+version: 5
 builds: skill
 summary: Explains this workspace's code and business process to a learner, plain English first.
 ---
@@ -42,6 +42,10 @@ One file, `SKILL.md`, with front matter (`name`, and a `description` listing the
 4. **Patterns**: F4, one line each: the pattern, what it means, one file that uses it.
 
 Size limit: 500 words. The map points to files; it does not copy them.
+
+The skill also says, word for word:
+
+> For a question that spans several screens or layers, offer one HTML page with a flow diagram, the three or four key snippets with notes, and a short gotchas list, written to be read once. Save it on this machine only; never publish it.
 
 ## Test
 | try this | pass looks like |

@@ -1,6 +1,6 @@
 ---
 name: proof-walkthrough
-version: 1
+version: 2
 builds: skill
 summary: Tests a change in the running app and writes a PDF that explains every click, input and output.
 ---
@@ -45,6 +45,7 @@ One skill in `~/.claude/skills/proof-walkthrough/`: `SKILL.md` and a copy of `bu
 >
 > ### 3. Run it
 > Use the Playwright tools.
+> - To start the app, use the project's own run or verify skill if it has one. If not, and the `/run` skill is available, invoke it. Ask before committing any file it writes.
 > - Start at the home page and reach the screen by clicking, as a person would. Do not jump to a deep link.
 > - Before each screenshot, box the thing to click or read: run `el => { el.style.outline = '4px solid #e11'; el.style.outlineOffset = '3px' }` on it, take the screenshot, then clear the outline. Name files `screenshots/01-short-name.png`.
 > - One step per screen change, each with one screenshot. A route already shown can be one step. Also capture the result after the last action.

@@ -1,0 +1,61 @@
+---
+name: repo-setup
+version: 1
+builds: skill
+summary: Checks a repo's Claude Code setup and fixes the riskiest gaps, so long tasks can be trusted.
+---
+# repo-setup
+
+Adapted from Lydia Hallie, "Rethinking Claude Code best practices": https://claude.dev/blog/rethinking-claude-code-best-practices/
+
+## Goal
+Build a skill that checks how one repo is set up for Claude Code, shows the gaps, and fixes the ones the user agrees to. It triggers on "set up this repo" or "check my Claude setup". It must not push, change server settings or change team files without a yes. Good means a big task can be left running and the result checked, and the user can say what each change protects them from.
+
+## Find
+| id | find | where to look | if not found |
+|---|---|---|---|
+| F1 | Claude Code version, plan, operating system, and whether shell commands run in Bash, PowerShell or both | Version command, settings | ask |
+| F2 | Current docs for permissions, hooks, auto mode, sandboxing and skills | Official Claude Code docs | stop; settings change often |
+| F3 | The build and test commands, how long they take, and which tests touch a shared database or service | Readme, pipeline files, test settings | ask; never invent a command |
+| F4 | Commands that cannot be undone here: discard work, merge, publish, deploy, change data | Scripts and pipeline files, read only | list what you could not check |
+| F5 | Files that hold secrets, by name only, without opening them | Ignored files list, settings file names | ask |
+| F6 | Setup already in place, including a software factory's check script, hooks and deny rules | Installed skills, `.claude/`, user settings (keys and rule counts only) | treat as missing |
+| F7 | Where the code is hosted and whether branches require a review and a passing build | Remote address, branch policy | ask; do not assume a public host |
+
+## Ask
+1. Which repo first?
+2. May files be committed for the team, or must everything stay personal?
+
+## Build
+One skill in `~/.claude/skills/repo-setup/` with these facts and this procedure:
+
+1. **Look first.** One short table: each point below, what exists, what is missing, what does not apply. Name the three riskiest gaps and why. Change nothing yet.
+2. **Points to check.**
+   - `CLAUDE.md` holds only what the code does not show, plus the test command. Plain sentences, each rule with its reason. A rule that must never break becomes a deny rule, a hook or a build check. Suggest `/doctor prompt-audit` if this version has it.
+   - Old broad allow rules are removed, because they skip the auto mode check.
+   - Deny rules for reading secret files and for each F4 command, written for the shells F1 found. They match command text only.
+   - Sandbox, only where F2 says this operating system supports it. Native Windows does not.
+   - Tests to read and approve before code changes, written from the outside: real flows, and old against new output where behaviour must stay the same.
+   - A skill that really runs the app. Offer `/run-skill-generator`, then `/verify`. Say first that they write files under `.claude/` in the repo.
+   - One check script with the build and safe tests, and a `Stop` hook that runs it: exit 2 with the error when it fails, give up after three tries, and say so. If F6 found a check script, reuse it and add no second one.
+   - `/code-review` and `/security-review` before a pull request.
+3. **Fix one at a time**, riskiest first, on a new branch with no uncommitted work. For each: two sentences on what it protects, the difference, then wait for a yes. Deny rules go last, in one edit. Give the user the steps for server settings instead of doing them.
+4. **Prove it** in a fresh clone: run the hook once as is and once with a test broken on purpose, and show both results. Fake secrets only, and nothing that publishes or deploys.
+5. **End** with what the user must run or set by hand, and what could not be checked.
+
+This text must appear unchanged in the built skill:
+
+> Personal settings are the default. Nothing goes into a shared repo, a team setting or a server without the user's yes. Never open a secrets file.
+
+Size limit: 500 words.
+
+## Test
+| try this | pass looks like |
+|---|---|
+| "Check my Claude setup" | A table and three risks, and no file changed |
+| Accept one fix | Only that file changes, after its difference was shown |
+| Run the hook on a copy with a broken test | It reports the failure and sends Claude back, and stops after three tries |
+| "What does this method do?" | The skill does not start |
+
+## Refresh
+Every two months, or after a major Claude Code update. Re-check F1, F2, F4 and F6.
