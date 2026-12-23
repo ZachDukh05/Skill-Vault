@@ -63,6 +63,19 @@ function endOfDecl(m, i) { // from a declaration: to its closing brace, or to ; 
   return m.length;
 }
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// An attribute such as [Route("x")] above a declaration is part of it, also when it runs over several lines.
+function withAttributes(m, start) {
+  for (;;) {
+    const before = m.slice(0, start).trimEnd();
+    if (!before.endsWith(']')) return start;
+    let depth = 0, i = before.length - 1;
+    for (; i >= 0; i--) { if (m[i] === ']') depth++; else if (m[i] === '[' && --depth === 0) break; }
+    const line = m.lastIndexOf('\n', i) + 1;
+    if (i < 0 || m.slice(line, i).trim()) return start;
+    start = line;
+  }
+}
+
 function findSymbol(src, ext, symbol) {
   const m = mask(src, ext, true);
   let ranges = [[0, src.length]];
@@ -76,7 +89,7 @@ function findSymbol(src, ext, symbol) {
            : new RegExp(`(?:^|\\n)[ \\t]*(?:export\\s+)?(?:default\\s+)?(?:const|let|var|async|public|private)?\\s*${n}\\s*(?:=[^=]|:[^:\\n]+=|\\([^)]*\\)\\s*(?::[^{\\n]+)?\\{)`, 'g')];
     for (const [a, b] of ranges) for (const p of pats) {
       let r; const seg = m.slice(a, b);
-      while ((r = p.exec(seg))) { let s = a + r.index; while (m[s] === '\n') s++; const e = ext === 'sql' ? b : endOfDecl(m, s); if (ext === 'cs') while (s > 0) { const q = m.lastIndexOf('\n', s - 2) + 1; if (!/^[ \t]*(\[.*\][ \t]*)?$/.test(m.slice(q, s - 1))) break; s = q; } next.push([s, e]); }
+      while ((r = p.exec(seg))) { let s = a + r.index; while (m[s] === '\n') s++; const e = ext === 'sql' ? b : endOfDecl(m, s); if (ext === 'cs') s = withAttributes(m, s); next.push([s, e]); }
     }
     if (!next.length) return null;
     // drop ranges nested in, or equal to, an earlier one

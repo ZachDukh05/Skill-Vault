@@ -1,6 +1,6 @@
 ---
 name: knowledge-rewrite
-version: 5
+version: 6
 builds: skill
 summary: A skill that rewrites your existing knowledge skill from live code, keeping its name and a backup.
 ---

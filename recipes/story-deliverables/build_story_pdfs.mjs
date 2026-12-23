@@ -13,7 +13,6 @@ const PRIVATE_LABEL = "PRIVATE VERSION";
 const PRIVATE_SUFFIX = "-PRIVATE";
 const CHECKLIST_HEADING = "Verification & Rollout Checklist";
 const BANNED_IN_REVIEW = [/\bAI\b/, /copilot|cursor AI|claude|\bLLM/i, /shareable|cheat ?sheet|private version/i, /\bpreviously\b/i, /base design|§/i, /[A-Z]:[\\/]Users|(?<![\w.\/-])\/(home|Users)\/[\w.-]+\/|file:\/\/\/(home|Users)\//];
-const MAX_CARD_LINES = 35;
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i < 0 ? null : args.splice(i, 2)[1]; };
@@ -75,7 +74,6 @@ steps.forEach((s, i) => {
     else s.notesAt.set(hits[0], [...(s.notesAt.get(hits[0]) ?? []), note.note]);
   }
   if (s.lines.some((l) => /^[+-]/.test(l)) && !s.notesAt.size) bad.push(`${where}: no comments on the code`);
-  if (s.lines.length + s.notesAt.size > MAX_CARD_LINES) warn.push(`${where}: ${s.lines.length} diff lines, more than one screen. Split it with "hunks" if it has more than one.`);
 });
 const skipped = new Map(list(d.skip).map((x) => [`${x.repo}:${x.file}`, x.reason]));
 for (const [key, f] of files) {
@@ -95,15 +93,34 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const txt = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>"); // `name` in the content shows as code
 const bullets = (items) => items.map((x) => `<p class="b">&bull; ${txt(x)}</p>`).join("");
 const isTest = (s) => /(^|\/)tests?(\/|\.)|Tests?\.\w+$|\.(test|spec)\.\w+$/i.test(s.file);
-const code = (s) => !s.lines.length ? `<div class="code">No text diff (binary or mode change).</div>` : `<div class="code"><div class="codehead">Exact change &middot; red is old, green is new, &#8627; is a comment</div>${s.lines.map((l, j) => {
-  const cls = /^@@/.test(l) ? "at" : l[0] === "+" ? "add" : l[0] === "-" ? "del" : "";
+// A long change is cut into screen-sized pieces. Rows are estimated, so long lines that wrap count more than once.
+const FIRST_ROWS = 32, NEXT_ROWS = 58;
+const rows = (text) => Math.max(1, Math.ceil(String(text).length / 105));
+function pieces(s) {
+  const out = [[]];
+  let used = 0;
+  s.lines.forEach((l, j) => {
+    const need = rows(l) + list(s.notesAt.get(j)).reduce((sum, n) => sum + rows(n), 0);
+    if (used + need > (out.length === 1 ? FIRST_ROWS : NEXT_ROWS) && out.at(-1).length) { out.push([]); used = 0; }
+    out.at(-1).push(j); used += need;
+  });
+  return out;
+}
+const block = (s, picked, part, of) => `<div class="code"><div class="codehead">Exact change &middot; red is old, green is new, &#8627; is a comment${of > 1 ? ` &middot; part ${part} of ${of}` : ""}</div>${picked.map((j) => {
+  const l = s.lines[j], cls = /^@@/.test(l) ? "at" : l[0] === "+" ? "add" : l[0] === "-" ? "del" : "";
   return `<div class="l ${cls}">${esc(cls === "at" ? l.replace(/^(@@[^@]*@@).*/, "$1") : l)}</div>${list(s.notesAt.get(j)).map((n) => `<div class="note">&#8627; ${txt(n)}</div>`).join("")}`;
 }).join("")}</div>`;
-const card = (s, priv) => `<div class="step"><div class="pills"><span class="no">Step ${s.no}</span><span class="repo">${esc(s.repo)}</span><span class="st">${s.status}</span></div>
+const noDiff = `<div class="code">No text diff (binary or mode change).</div>`;
+const card = (s, priv) => {
+  const parts = priv && s.lines.length ? pieces(s) : [[]];
+  const more = parts.slice(1).map((p, i) => `<div class="step spill"><div class="pills"><span class="no">Step ${s.no}</span><span class="st">continued</span></div><div class="path">${esc(s.file)}</div>${block(s, p, i + 2, parts.length)}${i + 2 === parts.length ? asked(s) : ""}</div>`).join("");
+  return `<div class="step"><div class="pills"><span class="no">Step ${s.no}</span><span class="repo">${esc(s.repo)}</span><span class="st">${s.status}</span></div>
 <div class="path">${esc(s.file)}</div>${s.handoff ? `<div class="hand">&rarr; ${txt(s.handoff)}</div>` : ""}
 <div class="sum">${txt(s.summary)}</div>
 <p><b>[A] Role &amp; before:</b> ${txt(s.a)}</p><p><b>[B] What changes &amp; stays untouched:</b> ${txt(s.b)}</p><p><b>[C] Why this design:</b> ${txt(s.c)}</p>
-${priv ? `<p class="say"><b>Say it out loud:</b> ${txt(s.say)}</p><p class="miss"><b>If this were missing:</b> ${txt(s.if_missing)}</p>${code(s)}${s.ask ? `<p class="ask"><b>If asked in PR review:</b> ${txt(s.ask.q)} ${txt(s.ask.a)}</p>` : ""}` : ""}</div>`;
+${priv ? `<p class="say"><b>Say it out loud:</b> ${txt(s.say)}</p><p class="miss"><b>If this were missing:</b> ${txt(s.if_missing)}</p>${s.lines.length ? block(s, parts[0], 1, parts.length) : noDiff}${parts.length === 1 ? asked(s) : ""}` : ""}</div>${more}`;
+};
+const asked = (s) => s.ask ? `<p class="ask"><b>If asked in PR review:</b> ${txt(s.ask.q)} ${txt(s.ask.a)}</p>` : "";
 
 function html(priv) {
   const footer = `${d.id} · ${d.title}`.replace(/["\\]/g, "");
@@ -124,7 +141,7 @@ table{border-collapse:collapse;width:100%} th,td{border:1px solid #d5dbe8;paddin
 .two{display:flex;gap:10px}.two>div{flex:1;border:1px solid #d5dbe8;border-radius:6px;padding:6px 10px}
 p.b{margin:3px 0}
 .phase{background:#1f2a44;color:#fff;border-radius:5px;padding:5px 9px;margin:10px 0 7px;break-inside:avoid;break-after:avoid}
-.step{border:1px solid #cfd6e4;border-radius:7px;padding:8px 10px;margin-bottom:9px;break-inside:avoid} .step p{margin:5px 0}
+.step{border:1px solid #cfd6e4;border-radius:7px;padding:8px 10px;margin-bottom:9px;break-inside:avoid} .step p{margin:5px 0} .spill{break-before:page}
 .pills span{display:inline-block;font-weight:700;font-size:8pt;border-radius:4px;padding:1px 7px;margin-right:5px}.no{background:#111827;color:#fff}.repo{background:#dcfce7;color:#14532d}.st{background:#fef3c7;color:#78350f}
 .path{font:bold 8.5pt Consolas,monospace;margin-top:4px;overflow-wrap:anywhere}.hand{color:#2b5cab;font-size:8.5pt}
 .sum{border-left:3px solid #9aa4b8;background:#f6f7f9;padding:4px 8px;margin:6px 0}

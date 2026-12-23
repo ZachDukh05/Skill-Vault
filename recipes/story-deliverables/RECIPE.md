@@ -1,6 +1,6 @@
 ---
 name: story-deliverables
-version: 6
+version: 7
 builds: skill
 summary: Three matching outputs per story: a plan, a PDF for reviewers and a private PDF for the author.
 ---
@@ -30,7 +30,7 @@ One `SKILL.md` in `~/.claude/skills/<skill-name>/`, with front matter (`name`, a
 
 1. **Plan**, before coding: acceptance criteria one by one, what is reused and what is new with the reason, files in the order the code runs, package or build order, tests, open questions.
 2. **Reviewer PDF**: goal, end-to-end flow, criteria table, then one card per changed file in the order the code runs. Each card has a step number, the file, and [A] role and how it works before, [B] what changes and what stays untouched, [C] why this design. No code, no speaking notes, no sign that a private copy exists.
-3. **Author PDF**, clearly marked private: the same steps, numbers and A, B, C text, plus for each card one line to say out loud, what breaks if this change were missing, likely review questions with answers, and the changed lines with comments explaining the syntax and the reason. Test files included. Each card fits on one screen where the change allows: one long block of new code may run onto the next page.
+3. **Author PDF**, clearly marked private: the same steps, numbers and A, B, C text, plus for each card one line to say out loud, what breaks if this change were missing, likely review questions with answers, and the changed lines with comments explaining the syntax and the reason. Test files included. Each card fits on one screen: the script continues a long change on further pages under the same step number.
 4. These rules, word for word:
 
 > 1. Make the PDFs only after the tests have run, and only from the real difference in source control. Never rebuild code from memory or from the plan.
