@@ -1,9 +1,12 @@
 #!/usr/bin/env node
-// Looks after a Markdown vault. Node only, no packages. Changes nothing except Map.md, Wiki/Glossary.md and .vault/sources.json.
+// Looks after a Markdown vault. Node only, no packages. Changes nothing except Map.md, Wiki/Glossary.md, Me/Recall.md and .vault/sources.json.
 //   node vault.mjs map            rebuild Map.md and Wiki/Glossary.md from each note's front matter
 //   node vault.mjs check          broken links, notes that share a name, missing summaries, sources that are gone
 //   node vault.mjs stale          notes whose source files changed since the note was last checked
 //   node vault.mjs stamp <note>   record that a note was just checked against its sources ("all" for every note)
+//   node vault.mjs brief <text or file>   which notes a story or agenda names, weakest first
+//   node vault.mjs quiz           up to 3 notes to explain from memory today
+//   node vault.mjs quiz <note> yes|partly|no [your words]   record how that went
 // It works on the folder it sits in, or add --vault <folder>.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -126,6 +129,85 @@ function stamp(which) {
   console.log(`stamped ${picked.length}`);
 }
 
-const commands = { map, check, stale, stamp };
-if (!commands[args[0]]) { console.error('Use: map, check, stale or stamp <note>'); process.exit(1); }
-commands[args[0]](args[1]);
+// Remembering: what to quiz, and what you already know about a piece of text.
+const LOG = 'Me/Recall.md';
+const WAIT = [3, 7, 21, 60]; // days until the next quiz after 1, 2, 3, 4+ good answers in a row
+const today = () => new Date().toLocaleDateString('sv'); // YYYY-MM-DD, local time
+const links = text => [...text.matchAll(/\[\[([^\]\n]+)\]\]/g)].map(m => path.posix.basename(m[1].split('|')[0].split('#')[0].trim()).toLowerCase());
+const wiki = () => notes().filter(n => n.rel.startsWith('Wiki/'));
+const mine = folders => notes().filter(n => folders.some(f => n.rel.startsWith(f)) && n.rel !== LOG);
+
+function history() {
+  const past = {}, file = path.join(vault, LOG);
+  const text = fs.existsSync(file) ? read(file) : '';
+  for (const [, day, name, mark] of text.matchAll(/^- (\d{4}-\d\d-\d\d) \[\[([^\]|#]+)\]\] (yes|partly|no)\b/gm)) (past[name] ||= []).push({ day, mark });
+  return past;
+}
+
+function dueDay(marks) {
+  const { day, mark } = marks[marks.length - 1];
+  let streak = 0;
+  while (streak < marks.length && marks[marks.length - 1 - streak].mark === 'yes') streak++;
+  const wait = streak ? WAIT[Math.min(streak, WAIT.length) - 1] : mark === 'partly' ? 2 : 1;
+  const next = new Date(`${day}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + wait);
+  return next.toISOString().slice(0, 10);
+}
+
+function quiz(which, mark, ...said) {
+  const known = wiki();
+  let past = history();
+  if (which) {
+    const wanted = which.replace(/^\[\[|\]\]$/g, '').toLowerCase();
+    const note = known.find(n => title(n.rel).toLowerCase() === wanted);
+    if (!note || !['yes', 'partly', 'no'].includes(mark)) { console.error('Use: quiz <note> yes|partly|no [your words]'); process.exit(1); }
+    const file = path.join(vault, LOG), words = said.join(' ').replace(/\s+/g, ' ').trim();
+    const text = fs.existsSync(file) ? read(file) : '---\ntype: recall\nsummary: "What you could explain from memory, and when"\nsource: user\n---\n# Recall\n';
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, `${text.trimEnd()}\n- ${today()} [[${title(note.rel)}]] ${mark}${words ? `: ${words}` : ''}\n`);
+    console.log(`recorded. Next time: ${dueDay(history()[title(note.rel)])}`);
+    return;
+  }
+  const met = new Set(mine(['Me/Stories/', 'Me/Daily/']).flatMap(n => links(n.text)));
+  const again = [], fresh = [];
+  for (const { rel, meta } of known) {
+    const name = title(rel), marks = past[name];
+    if (marks) {
+      const last = marks[marks.length - 1].mark, due = dueDay(marks);
+      if (due <= today()) again.push({ name, rel, why: `you said ${last}`, order: `${last === 'yes' ? 1 : 0}${due}` });
+    } else if (meta.know !== 'yes') {
+      const rank = met.has(name.toLowerCase()) ? 0 : meta.know === 'shaky' ? 1 : -1;
+      if (rank >= 0) fresh.push({ name, rel, why: ['in your notes', 'marked shaky'][rank], order: `${rank}${name}` });
+    }
+  }
+  const byOrder = (a, b) => a.order.localeCompare(b.order);
+  const picked = [...again.sort(byOrder), ...fresh.sort(byOrder)].slice(0, 3);
+  console.log(picked.length ? picked.map(p => `- ${p.name}  (${p.why})  [${p.rel}]`).join('\n') : 'nothing due today');
+}
+
+function brief(...args) {
+  let text = args.join(' ');
+  if (fs.existsSync(text) && fs.statSync(text).isFile()) text = read(text).replace(/^---\n[\s\S]*?\n---\n/, '');
+  const past = history(), hits = [];
+  for (const { rel, meta } of wiki()) {
+    const name = title(rel);
+    const said = [name, ...[].concat(meta.aliases || [])].find(word => word && word.length > 1 &&
+      // Short names, such as two or three capitals, must match exactly.
+      new RegExp(`(?<![A-Za-z0-9])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z0-9])`, word.length <= 4 || word === word.toUpperCase() ? '' : 'i').test(text));
+    if (!said) continue;
+    const state = past[name] ? `you said ${past[name][past[name].length - 1].mark}` : meta.know || 'never checked';
+    hits.push({ name, state, summary: meta.summary || '', order: /(no|partly|shaky)$/.test(state) ? 0 : /yes$/.test(state) ? 2 : 1 });
+  }
+  if (!hits.length) { console.log('no vault note is named in that text'); return; }
+  hits.sort((a, b) => a.order - b.order || b.name.length - a.name.length);
+  console.log(`${hits.length} vault notes are named. Weakest first:`);
+  for (const h of hits.slice(0, 15)) console.log(`- ${h.name} [${h.state}]: ${h.summary}`);
+  if (hits.length > 15) console.log(`also: ${hits.slice(15).map(h => h.name).join(', ')}`);
+  const names = new Set(hits.slice(0, 15).map(h => h.name.toLowerCase()));
+  const seen = mine(['Me/']).filter(n => links(n.text).some(l => names.has(l))).map(n => `[[${title(n.rel)}]]`);
+  if (seen.length) console.log(`Your own notes that touch these: ${seen.slice(0, 8).join(', ')}`);
+}
+
+const commands = { map, check, stale, stamp, quiz, brief };
+if (!commands[args[0]]) { console.error('Use: map, check, stale, stamp <note>, brief <text or file> or quiz'); process.exit(1); }
+commands[args[0]](...args.slice(1));

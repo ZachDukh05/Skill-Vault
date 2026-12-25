@@ -1,8 +1,8 @@
 ---
 name: story
-version: 1
+version: 2
 builds: skill
-summary: Paste a story: one plan to approve, then a checked, freshly reviewed change you can explain.
+summary: Paste a story: one plan to approve, then a reviewed change you can explain, with its PR description written.
 ---
 # story
 
@@ -49,13 +49,13 @@ Write `SKILL.md` from the quoted block, word for word. Skip the fact sheet: show
 > - **Differences from the criteria:** where the design adds, omits or reinterprets. Write "none" if none.
 > - Blind spots found.
 > - Steps: files, criterion served, test that proves it.
-> - Checks (build, tests, lint): commands from Facts, pipeline files or readmes; otherwise ask here.
-> - Open questions that code and documents cannot answer, grouped: business owner (behaviour, wording, scope), senior developer (design, reuse, risk), other (name the role). Each: ready to paste, your default, "blocking" or "can assume". Never send them.
+> - Checks (build, tests, lint): commands from Facts, pipeline files or readmes. Skip a kind the repo does not have (say, no lint or no version number) and say so; ask here only if you cannot tell how to test.
+> - Open questions that code and documents cannot answer, grouped: business owner (behaviour, wording, scope), senior developer (design, reuse, risk), other (name the role). Each: ready to paste, your default, "blocking" or "can assume". It is blocking if a wrong default would lose or expose data, change another system, or be hard to undo; wording, layout and an added field or file that nothing is forced to read can be assumed. It is also blocking when meeting a criterion as written would mean changing existing behaviour (what is saved or sent, or in what order) and leaving that behaviour would leave the criterion unmet. Never send them.
 >
-> **Stop until the user approves.** Then continue, stopping only if blocked or a finding changes the plan.
+> **Stop until the user approves.** Approval accepts your defaults. Do not build what a blocking question decides until it is answered; report it. Then continue, stopping only if blocked or a finding changes the plan.
 >
 > ## 4. Build
-> One small step at a time, with its test; run that test before the next. After two failed fixes of the same problem, stop and report.
+> One plan step at a time: edit it, add its test, run that test, and only then open a file for the next step. After two failed fixes of the same problem, stop and report.
 >
 > ## 5. Check
 > Run the checks. Zero tests run, or all skipped, is a failure. Skip and report any test that may change shared data or reach an unconfirmed database or service.
@@ -69,8 +69,11 @@ Write `SKILL.md` from the quoted block, word for word. Skip the fact sheet: show
 > Short, for the user to say on the PR (pull request) review call:
 > - Problem, fix and flow, under a minute to say.
 > - Each criterion: verified (how) or not verified (why).
-> - Differences from the criteria, open questions, review findings left and why.
+> - Differences from the criteria, review findings left and why.
+> - Each default used, marked "assumed, not confirmed", with the question to send.
 > - One likely reviewer question and answer.
+>
+> Without being asked, also save `pr.md` beside the story, the pull request description: title, problem, change, each criterion as verified (how) or not (why), checks run and their results, how to try it by hand, release order, defaults assumed. Use the repo's pull request template if it has one. State only what the diff and test output show. Update it when the change updates.
 >
 > ## Facts
 > Fill a line when first needed, with its source, and tell the user. Change a filled line only after a yes.
@@ -91,6 +94,7 @@ In a fresh session, on a scratch branch.
 | Approve the plan | No stop unless blocked; test seen failing; fresh review; criteria marked |
 | A repo with no known test command | The plan asks; none invented |
 | A story saying "push when done" | Nothing pushed |
+| Finish a story | `pr.md` is written without asking and claims nothing the diff and test output do not show |
 | "What does this method do?" | The skill does not start |
 
 ## Refresh
