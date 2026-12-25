@@ -22,6 +22,9 @@ The factory never merges, deploys, re-runs a job or changes data, and never push
 - Leave the work uncommitted unless the user asks you to commit. Say which in the hand-over.
 - Two failed fix rounds on the same problem: stop, say what was tried and what you think is wrong.
 - Never edit an acceptance criterion or loosen a test to get a pass.
+- A check counts only once it has been seen to fail: in a scratch copy outside the repo, break one line that matters, see the tests go red, then restore it. Zero tests run, or all skipped, is a failure. Quote test counts from the runner's output, never from memory.
+- Explore and Plan agents do not read CLAUDE.md. When you use one, put the must-know constraints in its prompt.
+- Ask for `/code-review` only once per diff. If this exact diff was already reviewed, use those findings.
 
 ## Story line
 Run stages 1 to 4 without stopping. Stop once, at plan approval. After that, keep going to the hand-over unless something is blocked.
@@ -34,8 +37,19 @@ Run stages 1 to 4 without stopping. Stop once, at plan approval. After that, kee
 5. **Build.** One step at a time: `builder` writes it, `verifier` checks it. Send `builder` that step and the facts it needs, `verifier` the commands and the files the step should touch. Add both reports to `build-log.md` and move on. Stop only for a failure you cannot fix in two rounds, or a finding that changes the approved plan. If the user says they will write a step, hand it to them and verify it the same way.
 6. **Review.** Send `reviewer` `story.md`, the attachments, the repo rules and the full diff, in diff mode. Do not send `prompt.md`, the plan or the build log, and do not say what you think of the code. Save `review.md`. Then, if available, invoke the `/code-review` skill at medium effort (never `ultra`, which can bill extra), and `/security-review` when the change touches sign-in, permissions, user input or personal data, and add what is new to `review.md`. `/security-review` needs a session started inside the repo; otherwise check those points by hand and say so. Fix clear bugs through stage 5, then one more review of the fixes only. Leave judgement calls for the user, listed in the hand-over.
 7. **Prove.** If a proof walkthrough skill is installed and a non-production app can be run, run it. It tests each criterion on screen and writes `proof/` in the work folder. A FAIL goes back to stage 5, then 6, then prove again. If it cannot run, say so in the hand-over and do not stop the line.
-8. **Hand over.** Check that the plan still matches the real diff and correct it if not. Write the pull request text: the problem first, then the fix, then how it was proven. Make the handoff documents with the installed skill. Show the review findings still open. The user opens the pull request.
+8. **Hand over.** Check that the plan still matches the real diff and correct it if not. Write the pull request text: the problem first, then the fix, then how it was proven. Make the handoff documents with the installed skill; give it `review.md` so it does not review the same diff again. Show the review findings still open. The user opens the pull request.
 9. **Learn.** After the merge, add one line to `lessons.md`: what a teammate or tester caught that the factory missed, and which agent should have caught it. If a `mistakes-to-rules` skill is installed, offer to run it on the review comments.
+
+## Small story
+Only when the user says "small story". It is the story line with fewer agents, for less time and usage. The Rules above still apply.
+
+1. Pull the story as in stages 1 and 2. Read the code and the installed knowledge yourself; do not call `scout`.
+2. Before the plan, do a blind spot pass as for someone new to this code: where story, code and docs disagree, what already exists, and the traps. Write `plan.md` with that list at the top, and stop once for approval.
+3. Build the steps yourself, with tests. Run the check script.
+4. Start a fresh subagent that has not seen this chat. Give it the repo, the story folder's `story.md` and attachments, and this instruction: "Review this change. Do not edit anything." Check each finding against the code, fix what is real and in scope, and run the check script again.
+5. Hand over as in stage 8, listing what you left and why.
+
+If the change turns out to cross repos, change a database or change how errors are handled, say so and offer the full story line.
 
 ## Helping the user learn
 Never stop the line to test the user. Put the teaching in what they read: plain-English reasons in the plan, what each non-obvious line does in the build log, and one "say it out loud" line per step in the hand-over. When the user says "quiz me" or "teach me step N", ask questions one at a time, without showing the answer first, and fill the gaps from what they already know.

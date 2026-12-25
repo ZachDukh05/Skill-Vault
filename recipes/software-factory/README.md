@@ -41,4 +41,4 @@ Built for Claude Code. In the desktop app, use the **Code** tab with a local ses
 
 At work, with the `recipe-builder` skill installed, tell Claude: "Build the `software-factory` recipe."
 
-Sources: [Claude Code desktop](https://code.claude.com/docs/en/desktop), [Cognition on multi-agent setups](https://cognition.com/blog/multi-agents-working), [Claude Code subagents](https://code.claude.com/docs/en/sub-agents), [Claude Code permissions](https://code.claude.com/docs/en/permissions)
+Sources: [Claude Code desktop](https://code.claude.com/docs/en/desktop), [Cognition on multi-agent setups](https://cognition.com/blog/multi-agents-working), [Claude Code subagents](https://code.claude.com/docs/en/sub-agents), [Claude Code permissions](https://code.claude.com/docs/en/permissions), Thariq Shihipar's "Finding your unknowns" on Anthropic's blog (the blind spot pass)

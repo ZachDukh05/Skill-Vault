@@ -24,8 +24,11 @@ Each recipe tells Claude Code how to build one skill, or add a few rules, from *
 | [mistakes-to-rules](recipes/mistakes-to-rules/RECIPE.md) | skill | Turns repeat or costly review comments into rules you accept one at a time. |
 | [claude-md](recipes/claude-md/RECIPE.md) | knowledge | Adds a few working rules to your own CLAUDE.md, each one shown to you before it is written. |
 | [repo-setup](recipes/repo-setup/RECIPE.md) | skill | Checks a repo's Claude Code setup and fixes the riskiest gaps, so long tasks can be trusted. |
+| [story](recipes/story/RECIPE.md) | skill | Paste a story: one plan to approve, then a checked, freshly reviewed change you can explain. |
 
 ## Build order
+
+**Start here:** `story` takes one pasted story to a pull request explanation and needs no other recipe. Add the ones below when you want more.
 
 Build one at a time and check it works before the next. Later ones use what earlier ones made.
 

@@ -17,13 +17,17 @@ const bad = [];
 const need = (obj, keys, where) => keys.forEach((k) => { if (!obj[k]) bad.push(`${where}: "${k}" is missing`); });
 need(d, ["title", "environment", "date", "build", "story", "route", "criteria", "scenarios", "inputs", "outputs", "questions", "not_proven"].filter((k) => !Array.isArray(d[k])), "steps.json");
 const inIds = new Set(list(d.inputs).map((i) => i.id)), outIds = new Set(list(d.outputs).map((o) => o.id));
-const stepNos = [], shots = new Set(), usedIn = {}, madeBy = {};
+const stepNos = [], passSteps = new Set(), shots = new Set(), usedIn = {}, madeBy = {};
 let n = 0;
+for (const k of ["criteria", "scenarios"]) if (!list(d[k]).length) bad.push(`steps.json: "${k}" is empty`);
+if (list(d.questions).length < 5) bad.push(`steps.json: "questions" has ${list(d.questions).length}, needs at least 5`);
 for (const sc of list(d.scenarios)) {
   need(sc, ["name", "why", "result"], `scenario ${sc.name}`);
   if (!RESULTS.includes(sc.result)) bad.push(`scenario ${sc.name}: result must be ${RESULTS.join(", ")}`);
+  if (sc.result !== "NOT TESTED" && !list(sc.steps).length) bad.push(`scenario ${sc.name}: ${sc.result} needs at least one step`);
   for (const s of list(sc.steps)) {
     s.no = ++n; stepNos.push(n);
+    if (sc.result === "PASS") passSteps.add(n);
     need(s, ["screen", "do", "why", "see", "say", "image"], `step ${n}`);
     if (s.image) { shots.add(s.image); if (!existsSync(join(dir, s.image))) bad.push(`step ${n}: no file ${s.image}`); }
     for (const id of list(s.inputs)) { inIds.has(id) ? (usedIn[id] ??= []).push(n) : bad.push(`step ${n}: unknown input ${id}`); }
@@ -35,6 +39,7 @@ for (const c of list(d.criteria)) {
   if (c.result !== "NOT TESTED" && !list(c.steps).length) bad.push(`criterion ${c.id}: ${c.result} needs step numbers as evidence`);
   if (!c.how) bad.push(`criterion ${c.id}: "how" is missing`);
   for (const s of list(c.steps)) if (!stepNos.includes(s)) bad.push(`criterion ${c.id}: there is no step ${s}`);
+  if (c.result === "PASS" && list(c.steps).length && !list(c.steps).some((s) => passSteps.has(s))) bad.push(`criterion ${c.id}: PASS needs a step from a PASS scenario`);
 }
 for (const [kind, items, used] of [["inputs", list(d.inputs), usedIn], ["outputs", list(d.outputs), madeBy]]) {
   const named = new Set();
