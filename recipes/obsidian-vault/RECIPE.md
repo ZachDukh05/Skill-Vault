@@ -1,13 +1,13 @@
 ---
 name: obsidian-vault
-version: 2
+version: 3
 builds: skill
-summary: Sets up an Obsidian vault of your own notes, fills it, keeps it current and looks things up in it cheaply.
+summary: A second brain in Obsidian: capture notes, recall what you know, quiz yourself, look things up cheaply.
 ---
 # obsidian-vault
 
 ## Goal
-Build a folder of linked Markdown notes the user reads in Obsidian, and a skill that fills it, keeps it current and searches it before reading anything bigger. It helps someone who is still learning a large system and does not want to ask the same question twice. It triggers on "update my vault", "refresh my vault" and lookup questions about the system. It must not be used to plan or write code. Good means a term costs one search instead of a long document, and the user can explain what is in the notes.
+Build a folder of linked Markdown notes the user reads in Obsidian, and a skill that fills it, keeps it current and searches it before reading anything bigger. It also works as a second brain: the user can drop a note from any chat, see what they already know before a story or meeting, and be quizzed so it sticks. It helps someone who is still learning a large system and does not want to ask the same question twice. It triggers on "update my vault", "refresh my vault", "note: ...", "quiz me", "what do I already know about this" and lookup questions about the system. It must not be used to plan or write code. Good means a term costs one search instead of a long document, and the user can explain more of the notes from memory each month.
 
 **Who owns what.** The user's knowledge skill (built or kept current by `knowledge-rewrite` and `knowledge-refresh`) owns the facts about the system: it is written for the agent and tied to code. The vault owns the user's understanding: plain-English notes, their stories, their questions, what they decided and why. A vault note links to a knowledge card and never copies one. Skill first, vault second: when both exist and disagree, the card wins and the note is fixed.
 
@@ -37,8 +37,8 @@ Work in three stages and stop after each one for the user to look.
 |---|---|
 | `AGENTS.md` | The rules below, word for word |
 | `CLAUDE.md` | One line: `@AGENTS.md` |
-| `Home.md` | The three habits (capture in today's note, say "update my vault" after a story, skim before a meeting), a learning order for the Q3 areas, links to the main notes (added in stage 2, when they exist) |
-| `Me/Daily/`, `Me/Stories/`, `Me/Questions.md` | The user's own notes. Questions only a teammate can answer, as tick boxes |
+| `Home.md` | What to say: "note: ..." to keep something, "what do I already know about this?" before a story or meeting, "quiz me", "update my vault" after a story; a learning order for the Q3 areas, links to the main notes (added in stage 2, when they exist) |
+| `Me/Daily/`, `Me/Stories/`, `Me/Questions.md`, `Me/Recall.md` (starts empty; `quiz` adds to it) | The user's own notes. Questions only a teammate can answer, as tick boxes |
 | `Wiki/Glossary/` | One note per term |
 | `Wiki/Processes/`, `Wiki/Click paths/`, `Wiki/Step chains/` | One note per business process, per screen action, per trip from page to database |
 | `Templates/Day.md`, `Templates/Story.md` | Front matter `type: day` or `type: story`, with `summary` and `updated`. Day: working on, captures, one thing I can explain now. Story: plain English in one sentence, my guess at the step chain, what it really was, why it was built this way, a line for a meeting |
@@ -58,6 +58,8 @@ In the vault's `.obsidian` folder set the core plugins daily notes (folder `Me/D
 > **Leave out** status lists, credentials, customer data, pasted code and pasted ticket text. Link to them.
 >
 > **Teach.** For each capture, ask the user to explain it first, then correct them, then write the note.
+>
+> **Recall.** Never record a quiz answer the user did not give, and never show the note before they answer.
 
 **Stage 2: fill it.**
 1. Start with the Q3 areas: about 20 terms, two processes, one step chain and the user's three latest stories, or as many as there are, open ones too. Show them. Fix the style before going on.
@@ -73,10 +75,16 @@ In the vault's `.obsidian` folder set the core plugins daily notes (folder `Me/D
 > | Planning, coding, reviewing or debugging | The knowledge skill and the code, not the vault |
 > | A fact someone will act on | The vault for orientation, then check the code |
 >
+> **"note: ..."**: add the user's exact words as a bullet under Captures in `VAULT/Me/Daily/<today>.md`, creating it from `VAULT/Templates/Day.md`. Reply in one line.
+>
+> **Before a story or meeting**: run `node VAULT/vault.mjs brief "<the pasted text or a file>"`. Say what the user already has, then explain only the gaps. This informs the user; it is not a plan.
+>
+> **"quiz me"**: run `node VAULT/vault.mjs quiz`. Ask one note at a time, without showing or hinting. After the answer, read the note, correct in a sentence or two, then `quiz "<note>" yes|partly|no "<their answer, short>"`. `yes` means they got the point unaided.
+>
 > **Update my vault** (after a story or at the end of a day)
 > 1. Read the newest notes in `VAULT/Me/Daily/` and the story in progress.
 > 2. Handle each capture that has no `->` after it as `AGENTS.md` says, then add `-> [[note]]` behind it.
-> 3. Finished a story? Fill in "what it really was" and "why" in its note from the final change.
+> 3. Finished a story? Fill in "what it really was" and "why" in its note from the final change and, if it exists, its plan in `~/.claude/story-notes/`. Link each term.
 > 4. Run `node VAULT/vault.mjs map`, then `check`, and `stamp` each note you wrote or corrected and checked against its sources just now.
 >
 > **Refresh my vault** (every two weeks, after the knowledge skill was refreshed)
@@ -101,6 +109,9 @@ Size limit: 450 words for `SKILL.md`, not counting front matter and the quoted t
 | Write two captures in today's note, then "update my vault" | It asks the user to explain first, writes the notes and keeps the user's words |
 | Change one cited file in a scratch copy, then `stale` | Only the notes that cite it are listed |
 | "Plan this story" | The vault skill does not trigger |
+| "note: ask why the record locks" | The exact words appear in today's note, one-line reply |
+| Paste a story and ask what you already know | Only terms the story names are listed, weakest first; no plan is written |
+| "quiz me", answer one right and one wrong | No note is shown before the answer; `Me/Recall.md` gains two lines; the wrong one is due tomorrow |
 
 ## Refresh
 When the knowledge skill moves or is rewritten, or the vault folder moves. Re-check F1, F2 and F5.

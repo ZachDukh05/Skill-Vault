@@ -2,29 +2,38 @@
 
 Each recipe tells Claude Code how to build one skill, or add a few rules, from **your own** codebase. Nothing here is a finished skill.
 
-1. Clone or download this repo, outside your work repos.
-2. Once: tell Claude `Install the skill in <path to this repo>/recipe-builder`.
-3. Then: `Build the <name> recipe.` Go in the [build order](#build-order) below.
-4. Later: `Update my skills.` It gets the newest recipes, shows what is out of date and updates what you pick.
+## Set up
+
+Paste this into Claude Code, with this page's address filled in. It asks you once before it installs anything.
+
+```
+Clone <address of this page> into a folder called Skill-Vault in my home folder. Then install the skill in its recipe-builder folder and build the story recipe. Show me what you will write and ask me once.
+```
+
+Then, for real work: `Do this story: <paste the story>`
+
+Later, when you want more: `What should I build next?` or `Update my skills.`
+
+No git access? Download the repo as a ZIP, unzip it outside your work repos, and use its folder path in place of the address.
 
 | Recipe | Builds | What it does |
 |---|---|---|
+| [story](recipes/story/RECIPE.md) | skill | Paste a story: one plan to approve, then a reviewed change you can explain, with its PR description written. |
 | [connect-tools](recipes/connect-tools/RECIPE.md) | knowledge | Connects your work systems to Claude Code through tool servers, read-only wherever possible. |
 | [story-sharpen](recipes/story-sharpen/RECIPE.md) | skill | Turns a whole story, attachments included, into a senior developer's prompt, originals kept. |
 | [open-questions-teams](recipes/open-questions-teams/RECIPE.md) | skill | Sorts a plan's open questions by who can answer them and drafts chat messages in your voice. |
-| [diagnose-from-logs](recipes/diagnose-from-logs/RECIPE.md) | skill | Read-only diagnosis of why something failed or was slow, from your log search tool. |
+| [diagnose-from-logs](recipes/diagnose-from-logs/RECIPE.md) | skill | Read-only diagnosis of why something failed or was slow, from logs, job and queue records and pod events. |
 | [explain-plainly](recipes/explain-plainly/RECIPE.md) | skill | Explains this workspace's code and business process to a learner, plain English first. |
 | [story-deliverables](recipes/story-deliverables/RECIPE.md) | skill | Three matching outputs per story: a plan, a PDF for reviewers and a private PDF for the author. |
 | [knowledge-rewrite](recipes/knowledge-rewrite/RECIPE.md) | skill | A skill that rewrites your existing knowledge skill from live code, keeping its name and a backup. |
 | [knowledge-refresh](recipes/knowledge-refresh/RECIPE.md) | skill | Keeps a rewritten knowledge skill true: finds what changed in the code and fixes only those pages. |
 | [software-factory](recipes/software-factory/RECIPE.md) | agent | Takes a story from the ticket through sharpening, planning, building and review with five agents. |
 | [proof-walkthrough](recipes/proof-walkthrough/RECIPE.md) | skill | Tests a change in the running app and writes a PDF that explains every click, input and output. |
-| [obsidian-vault](recipes/obsidian-vault/RECIPE.md) | skill | Sets up an Obsidian vault of your own notes, fills it, keeps it current and looks things up in it cheaply. |
+| [obsidian-vault](recipes/obsidian-vault/RECIPE.md) | skill | A second brain in Obsidian: capture notes, recall what you know, quiz yourself, look things up cheaply. |
 | [path-rules](recipes/path-rules/RECIPE.md) | skill | Writes rule files that load only when Claude works on matching files, from your team's own rules. |
-| [mistakes-to-rules](recipes/mistakes-to-rules/RECIPE.md) | skill | Turns repeat or costly review comments into rules you accept one at a time. |
+| [mistakes-to-rules](recipes/mistakes-to-rules/RECIPE.md) | skill | Turns each review comment into a check that runs before every change is called done. |
 | [claude-md](recipes/claude-md/RECIPE.md) | knowledge | Adds a few working rules to your own CLAUDE.md, each one shown to you before it is written. |
 | [repo-setup](recipes/repo-setup/RECIPE.md) | skill | Checks a repo's Claude Code setup and fixes the riskiest gaps, so long tasks can be trusted. |
-| [story](recipes/story/RECIPE.md) | skill | Paste a story: one plan to approve, then a checked, freshly reviewed change you can explain. |
 
 ## Build order
 
@@ -44,7 +53,7 @@ Build one at a time and check it works before the next. Later ones use what earl
 10. `diagnose-from-logs`: needs your log tool. Build it any time after step 1.
 11. `software-factory`: after the story skills, because it calls them and can use the log one.
 12. `path-rules`: splits the rules you already have, so each loads only where it applies. Any time after step 1.
-13. `mistakes-to-rules`: adds rules from review comments into the places `path-rules` set up.
+13. `mistakes-to-rules`: turns each review comment into a check that runs before a change is called done.
 14. `claude-md`: a few working rules for your own `CLAUDE.md`. Any time.
 15. `repo-setup`: checks one repo's setup and fixes the riskiest gaps. Best after `software-factory`, whose check script it reuses.
 

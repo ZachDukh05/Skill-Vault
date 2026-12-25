@@ -43,6 +43,18 @@ On Windows, `~` is `%USERPROFILE%`. Use these user-level folders, so nothing lan
    - `BUILD-NOTES.md`: recipe name and version, date, the repo commit (`git rev-parse --short HEAD`, or "not a clone"), the full path of every file you wrote or edited, the approved fact sheet with sources, test results, open gaps.
    - `installed/`: a copy of each of those files exactly as installed, so later hand edits can be told apart.
 
+## One yes
+Use this when the user asks in one message to install this skill and build a recipe, or when the recipe's "Find" and "Ask" say there is nothing at build time.
+
+1. Run steps 1 and 2.
+2. Write the files in `~/.claude/recipe-notes/<recipe>/scratch/`. Cloning the repo is not installing, so do it without asking when told to. Show each file (this skill too, if it is not installed yet), where it goes, and any clash.
+3. Ask once: "Install?" That one yes covers everything shown. There is no separate fact sheet.
+4. Install and record. This skill needs no record of its own beyond its "Repo" path. A skill that only overlaps in part is not a name clash: keep the name and say so. Checks that need a real task are "not verified"; give the one prompt to try first.
+5. If a new skill does not show up, ask the user to type `/reload-skills` or start a new session.
+
+## What to build next
+For "what should I build next?": read `~/.claude/recipe-notes/`, take the repo README's build order, and name the first recipe not yet built whose needs this machine can meet. Give one line on why and one on what it needs. Build it only after a yes.
+
 ## Refreshing something already built
 A refresh is for when **the workspace** changed. When **the recipe** changed, use "Updating everything".
 
