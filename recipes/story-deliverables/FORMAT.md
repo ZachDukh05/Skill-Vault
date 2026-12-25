@@ -32,4 +32,4 @@ Text in backticks shows as code. A step's number comes from its position. The co
 ```
 `ask`, `hunks`, `skip`, `build_order` and `handoff` can be left out. Use `hunks` only to split one long file over several cards.
 
-The script refuses to build when a changed file has no card, a part of the change is on no card or on two, a note matches no line, a card with a code change has no note, a step's file is missing from the plan, or the reviewer PDF contains private wording.
+The script refuses to build when a changed file has no card, a part of the change is on no card or on two, a note matches no line, a card with a code change has no note, a step's file is missing from the plan, or the reviewer PDF contains private wording. The wording of each criterion's `requirement` is not scanned, because it is quoted word for word; machine paths are refused there too.

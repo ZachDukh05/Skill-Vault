@@ -12,7 +12,8 @@ const REVIEW_LABEL = "Design & Implementation Plan";
 const PRIVATE_LABEL = "PRIVATE VERSION";
 const PRIVATE_SUFFIX = "-PRIVATE";
 const CHECKLIST_HEADING = "Verification & Rollout Checklist";
-const BANNED_IN_REVIEW = [/\bAI\b/, /copilot|cursor AI|claude|\bLLM/i, /shareable|cheat ?sheet|private version/i, /\bpreviously\b/i, /base design|§/i, /[A-Z]:[\\/]Users|(?<![\w.\/-])\/(home|Users)\/[\w.-]+\/|file:\/\/\/(home|Users)\//];
+const MACHINE_PATH = /[A-Z]:[\\/]Users|(?<![\w.\/-])\/(home|Users)\/[\w.-]+\/|file:\/\/\/(home|Users)\//;
+const BANNED_IN_REVIEW = [/\bAI\b/, /copilot|cursor AI|claude|\bLLM/i, /shareable|cheat ?sheet|private version/i, /\bpreviously\b/i, /base design|§/i, MACHINE_PATH];
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i < 0 ? null : args.splice(i, 2)[1]; };
@@ -29,7 +30,7 @@ function stop() { console.error("Not built. Fix these first:\n- " + bad.join("\n
 
 // ---------- the real diff ----------
 function git(cwd, ...a) {
-  const r = spawnSync("git", ["-c", "core.quotepath=off", ...a], { cwd, encoding: "utf8", maxBuffer: 1 << 28 });
+  const r = spawnSync("git", ["-c", "core.quotepath=off", "-c", "diff.noprefix=false", "-c", "diff.mnemonicPrefix=false", ...a], { cwd, encoding: "utf8", maxBuffer: 1 << 28 });
   if (r.status !== 0) { bad.push(`git ${a.join(" ")} failed in ${cwd}: ${(r.stderr || r.error?.message || "").trim()}`); return ""; }
   return r.stdout;
 }
@@ -155,7 +156,7 @@ p.b{margin:3px 0}
 <h2>1. Business Goal &amp; End-to-End Flow</h2><div class="goal">${txt(d.goal)}</div>
 <div class="flow">${list(d.flow).map((h, i) => `<div class="box"><b>${i + 1}. ${txt(h.title)}</b><br>${txt(h.text)}</div>`).join("")}</div>
 <div class="outs">${list(d.outcomes).map((o) => `<div class="box ${o.kind}"><b>${txt(o.title)}</b><br>${txt(o.text)}</div>`).join("")}</div>
-<h2>2. Acceptance Criteria Walkthrough</h2><table><tr><th>AC</th><th>Requirement</th><th>How the design satisfies it</th></tr>${list(d.criteria).map((c) => `<tr><td><b>${esc(c.id)}</b></td><td style="white-space:pre-line">${txt(c.requirement)}</td><td>${txt(c.design)}</td></tr>`).join("")}</table>
+<h2>2. Acceptance Criteria Walkthrough</h2><table><tr><th>AC</th><th>Requirement</th><th>How the design satisfies it</th></tr>${list(d.criteria).map((c) => `<tr><td><b>${esc(c.id)}</b></td><td data-verbatim style="white-space:pre-line">${txt(c.requirement)}</td><td>${txt(c.design)}</td></tr>`).join("")}</table>
 <h2>3. Reuse &amp; Architecture Alignment</h2><div class="two"><div><b>What stays untouched</b>${bullets(d.untouched)}</div><div><b>Existing patterns &amp; helpers reused</b>${bullets(d.reused)}</div></div>
 <h2>4. File-by-File Flow (Steps 01–${String(steps.length).padStart(2, "0")})</h2>
 ${list(d.build_order).length ? `<p><b>Build and publish order:</b> ${d.build_order.map(txt).join(" &rarr; ")}</p>` : ""}
@@ -166,8 +167,10 @@ ${priv && skipped.size ? `<p>Changed files left off the cards: ${[...skipped].ma
 
 if (bad.length) stop();
 const review = html(false);
-const plain = review.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<[^>]+>/g, " ");
-for (const re of BANNED_IN_REVIEW) { const m = plain.match(re); if (m) bad.push(`reviewer PDF would contain "${m[0]}" near: ${plain.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, " ")}`); }
+const textOf = (page) => page.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<[^>]+>/g, " ");
+// Acceptance criteria are quoted word for word, so their wording is not scanned. Machine paths are, everywhere.
+const whole = textOf(review), worded = textOf(review.replace(/<td data-verbatim[\s\S]*?<\/td>/g, " "));
+for (const re of BANNED_IN_REVIEW) { const plain = re === MACHINE_PATH ? whole : worded, m = plain.match(re); if (m) bad.push(`reviewer PDF would contain "${m[0]}" near: ${plain.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, " ")}`); }
 if (bad.length) stop();
 
 const env = process.env, pf = [env["ProgramFiles(x86)"], env.ProgramFiles, env.LOCALAPPDATA].filter(Boolean);

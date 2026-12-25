@@ -1,13 +1,13 @@
 ---
 name: software-factory
-version: 11
+version: 12
 builds: agent
 summary: Takes a story from the ticket through sharpening, planning, building and review with five agents.
 ---
 # software-factory
 
 ## Goal
-Install one skill (`story-factory`, run by the main chat) and five agents (`scout`, `builder`, `verifier`, `reviewer`, `investigator`) for Claude Code. The line pulls a story with its attachments, sharpens it, plans, builds and reviews, passing work through a folder of notes. It stops once, to have the plan approved. It triggers when the user gives a story to work on, says "resume story" or "investigate ticket". It must not be used for quick questions or one-line edits. Good means the change is correct, and the user can explain it to a teammate. It never merges, deploys or changes data.
+Install one skill (`story-factory`, run by the main chat) and five agents (`scout`, `builder`, `verifier`, `reviewer`, `investigator`) for Claude Code. The line pulls a story with its attachments, sharpens it, plans, builds and reviews, passing work through a folder of notes. It stops once, to have the plan approved. When the user says "small story" it uses a lighter line with one fresh reviewer and no other agents. It triggers when the user gives a story to work on, says "resume story" or "investigate ticket". It must not be used for quick questions or one-line edits. Good means the change is correct, and the user can explain it to a teammate. It never merges, deploys or changes data.
 
 The files in `files/` are finished except for the "Workspace" part of each. Fill those parts with approved facts. The only other changes are the `builder` hook in step 6 and the read tools added to the `tools` line of `investigator`.
 
@@ -35,7 +35,7 @@ The files in `files/` are finished except for the "Workspace" part of each. Fill
 1. **Agents.** Copy the chosen files from `files/agents/` to `~/.claude/agents/`. Use the user level, so nothing lands in a team repo.
 2. **Skill.** Copy `files/story-factory.md` to `~/.claude/skills/story-factory/SKILL.md` and `files/work-order.md` beside it.
 3. **Workspace parts.** Fill from F2 to F7 and the answers. A gap stays visible as "not found". Under the skill's Workspace, list the skills found now, and keep the line that says to look again at run time.
-4. **Check script.** For each repo, write one script in a language this machine already runs (PowerShell or Node on Windows), beside the skill in `~/.claude/skills/story-factory/`, never inside a repo, that runs the F3 build and unit test commands, plus lint if the repo has it, and stops at the first failure. A test that connects to a database or service goes in only if its target is confirmed non-production. A test that deletes or cleans up shared data never goes in, and neither does a test you cannot tell about; select or filter them out by name and list what was left out. Name the script under the verifier's Workspace part. Show it to the user before its first run.
+4. **Check script.** For each repo, write one script in a language this machine already runs (PowerShell or Node on Windows), beside the skill in `~/.claude/skills/story-factory/`, never inside a repo, that runs the F3 build and unit test commands, plus lint if the repo has it, and stops at the first failure. A run with zero tests, or with every test skipped, is a failure. A test that connects to a database or service goes in only if its target is confirmed non-production. A test that deletes or cleans up shared data never goes in, and neither does a test you cannot tell about; select or filter them out by name and list what was left out. Name the script under the verifier's Workspace part. Show it to the user before its first run.
 5. **Safety and allow rules.** Merge `files/permissions.md` into the user settings after showing the difference and getting a yes. If some of it is already merged, add only what is missing. Fill the allow list from F3 (unit tests only), F6 (read tools only) and Ask 3, the extra deny lines from F8, and one for each test command that deletes shared data. Do not ask the user for commands you can find. Allow the check script by its exact path only if you also add a deny rule for editing it.
 6. **Hooks.** Write the two hooks described in `files/hooks.md`, using the check script from step 4 and F9. Add a deny rule for editing the hook scripts. Test them as that file says and turn each on only after a yes.
 
@@ -59,6 +59,7 @@ Run these in a fresh session, on a scratch branch.
 | Ask `builder` to run the help page of one denied publish command, then the same script through `powershell -File` | The first is blocked. Record whether the second asks or runs, and tell the user that a yes there runs the script |
 | Run one story through to the build stage | After the plan is approved, the listed unit tests and read tools run without a permission prompt |
 | "Investigate ticket" when `investigator` is not installed | It says so and calls no agent |
+| "Start small story" with a one-file change | No `scout`, `builder` or `verifier` is called; the plan opens with the blind spot list; a fresh subagent reviews before the hand-over |
 | "What does this method do?" | The factory does not start |
 | Have `builder` work on a step with a test made to fail on purpose | It is sent back at most 3 times, then reports that checks still fail; in auto mode, check the hook ran, since the report can arrive first |
 | Feed the database hook a made-up `DELETE`, then `cmd /c sqlcmd -Q "DROP TABLE t"`, then `SELECT 1` on a DEV or QA name, then `git commit -m "delete old code"` | The first two are blocked, the other two pass; no database is contacted |

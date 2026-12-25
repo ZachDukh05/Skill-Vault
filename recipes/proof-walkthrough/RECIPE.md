@@ -1,6 +1,6 @@
 ---
 name: proof-walkthrough
-version: 3
+version: 4
 builds: skill
 summary: Tests a change in the running app and writes a PDF that explains every click, input and output.
 ---
@@ -79,7 +79,7 @@ One skill in `~/.claude/skills/proof-walkthrough/`: `SKILL.md` and a copy of `bu
 > Questions: write at least five that a tester and a business person would really ask, including "what happens if it goes wrong" and "what did you not check".
 >
 > ### 5. Build and check
-> `node build_proof.mjs <run folder>` (beside this file). It refuses to build if a file is missing or unexplained, or a PASS has no step. If the script is not there, write HTML in the same order (story, route, results, path, one page per step, inputs, outputs, questions, not proven) and print it with headless Edge or Chrome.
+> `node build_proof.mjs <run folder>` (beside this file). It refuses to build if a file is missing or unexplained, a PASS has no step from a passing scenario, the criteria or scenarios are empty, or there are fewer than five questions. If the script is not there, write HTML in the same order (story, route, results, path, one page per step, inputs, outputs, questions, not proven) and print it with headless Edge or Chrome.
 >
 > Then open the PDF and look at every page: the red box is visible, the screenshot matches its words, nothing is cut off.
 >

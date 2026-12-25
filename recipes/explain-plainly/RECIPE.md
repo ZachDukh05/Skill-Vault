@@ -1,6 +1,6 @@
 ---
 name: explain-plainly
-version: 6
+version: 7
 builds: skill
 summary: Explains this workspace's code and business process to a learner, plain English first.
 ---
@@ -38,6 +38,9 @@ One file, `SKILL.md`, with front matter (`name`, and a `description` listing the
 > 8. After a multi-step explanation, add a check question or a sentence for a meeting, in the form and as often as the reader chose. Answer first; hold the answer back only if they asked to be quizzed.
 > 9. When a change is small and low risk, offer to let the reader write it, then review it.
 > 10. Match the size of the question: a syntax question needs rules 1, 2 and 5 only.
+> 11. Answer "why" from commits, pull requests and comments, and cite them; mark what you infer.
+>     Finding no record does not prove there was no reason.
+>     Answer "how" from the source and tests, with file and line.
 
 4. **Patterns**: F4, one line each: the pattern, what it means, one file that uses it.
 
