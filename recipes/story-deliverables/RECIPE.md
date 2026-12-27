@@ -1,6 +1,6 @@
 ---
 name: story-deliverables
-version: 8
+version: 10
 builds: skill
 summary: Three matching outputs per story: a plan, a PDF for reviewers and a private PDF for the author.
 ---
@@ -28,8 +28,8 @@ Build a Claude Code skill that produces the same three outputs for every story: 
 ## Build
 One `SKILL.md` in `~/.claude/skills/<skill-name>/`, with front matter (`name`, and a `description` with the triggers), the answers to F1, F3 and F4, and these parts. Keep the example PDFs as files the skill points to. Copy `build_story_pdfs.mjs` and `FORMAT.md` from this recipe's folder beside it (read the script first; it needs no packages and sends nothing anywhere). The PDFs are made by writing `story.json` and running the script, never by writing page layout by hand. Set the labels and banned words at the top of the script to match F1 and the answers.
 
-1. **Plan**, before coding: acceptance criteria one by one, what is reused and what is new with the reason, files in the order the code runs, package or build order, tests, open questions.
-2. **Reviewer PDF**: goal, end-to-end flow, criteria table, then one card per changed file in the order the code runs. Each card has a step number, the file, and [A] role and how it works before, [B] what changes and what stays untouched, [C] why this design. No code, no speaking notes, no sign that a private copy exists.
+1. **Plan**, before coding: acceptance criteria one by one, what is reused and what is new with the reason and the document or nearby code that puts it there, files in the order the code runs, package or build order, a named test per criterion, the other approach considered and why not, open questions. If the change looks too large to review in one sitting (a few hundred changed lines or more), say so and offer a split, with refactors and renames apart from behaviour changes.
+2. **Reviewer PDF**: goal, end-to-end flow, criteria table, then one card per changed file in the order the code runs. Each card has a step number, the file, and [A] role and how it works before, [B] what changes and what stays untouched, [C] why this design. No code, no speaking notes, no sign that a private copy exists. The goal says why the change is needed, not only what it does, and names the step to read first (where the main design is). Each criterion's design names the test that proves it. Known limits are stated in [C] of the card they belong to. The checklist holds what a reviewer should check for this change, not generic advice.
 3. **Author PDF**, clearly marked private: the same steps, numbers and A, B, C text, plus for each card one line to say out loud, what breaks if this change were missing, likely review questions with answers, and the changed lines with comments explaining the syntax and the reason. Test files included. Each card fits on one screen: the script continues a long change on further pages under the same step number.
 4. These rules, word for word:
 
@@ -38,6 +38,9 @@ One `SKILL.md` in `~/.claude/skills/<skill-name>/`, with front matter (`name`, a
 > 3. Write the design as it is now. Do not claim or imply it was written before coding.
 > 4. Before finishing, compare the three: same design (PDF steps are files, so they need not match the plan's step numbers), same types, same status codes, same file list. List any mismatch and fix it.
 > 5. Scan the reviewer PDF for secrets, user names, machine paths and anything meant only for the author.
+> 6. Say a test passed only if you saw it run. Name anything not tested.
+> 7. While writing each card, reread its change as a reviewer would. If you find a fault, fix it, rerun the tests and regenerate.
+> 8. If review comments change the code, update the plan and regenerate both PDFs.
 
 ### An existing skill
 Copy the two files into a `scripts/` folder in that skill. Change only the step that makes the PDFs, so that it writes `story.json` as `FORMAT.md` describes and runs the script. Set the labels at the top of the script to match the rules and examples already there. Back the skill up, show the difference and get a yes. Then run one finished story both ways and compare the PDFs before keeping the change.
@@ -53,6 +56,7 @@ The skill also says: after tests pass and before the PDFs are written, invoke th
 | "Make the PDFs" on the same story's real difference | Both PDFs, same step numbers, every changed file has a card |
 | Compare all three outputs | No design mismatch, or each one listed |
 | Remove one card from `story.json` and run the script | It refuses and names the file |
+| Read only the reviewer PDF's goal and criteria table | It says why the change exists, where to start and which test proves each criterion |
 | "How does this feature work?" | Skill does not trigger |
 
 ## Refresh
