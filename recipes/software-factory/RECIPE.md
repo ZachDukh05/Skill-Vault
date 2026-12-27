@@ -1,6 +1,6 @@
 ---
 name: software-factory
-version: 12
+version: 16
 builds: agent
 summary: Takes a story from the ticket through sharpening, planning, building and review with five agents.
 ---
@@ -9,7 +9,7 @@ summary: Takes a story from the ticket through sharpening, planning, building an
 ## Goal
 Install one skill (`story-factory`, run by the main chat) and five agents (`scout`, `builder`, `verifier`, `reviewer`, `investigator`) for Claude Code. The line pulls a story with its attachments, sharpens it, plans, builds and reviews, passing work through a folder of notes. It stops once, to have the plan approved. When the user says "small story" it uses a lighter line with one fresh reviewer and no other agents. It triggers when the user gives a story to work on, says "resume story" or "investigate ticket". It must not be used for quick questions or one-line edits. Good means the change is correct, and the user can explain it to a teammate. It never merges, deploys or changes data.
 
-The files in `files/` are finished except for the "Workspace" part of each. Fill those parts with approved facts. The only other changes are the `builder` hook in step 6 and the read tools added to the `tools` line of `investigator`.
+The files in `files/` are finished except for the "Workspace" part of each. Fill those parts with approved facts. The only other changes are the `builder` hook in step 6 the read tools added to the `tools` line of `investigator`, and the lines named in step 7.
 
 ## Find
 | id | find | where to look | if not found |
@@ -38,6 +38,20 @@ The files in `files/` are finished except for the "Workspace" part of each. Fill
 4. **Check script.** For each repo, write one script in a language this machine already runs (PowerShell or Node on Windows), beside the skill in `~/.claude/skills/story-factory/`, never inside a repo, that runs the F3 build and unit test commands, plus lint if the repo has it, and stops at the first failure. A run with zero tests, or with every test skipped, is a failure. A test that connects to a database or service goes in only if its target is confirmed non-production. A test that deletes or cleans up shared data never goes in, and neither does a test you cannot tell about; select or filter them out by name and list what was left out. Name the script under the verifier's Workspace part. Show it to the user before its first run.
 5. **Safety and allow rules.** Merge `files/permissions.md` into the user settings after showing the difference and getting a yes. If some of it is already merged, add only what is missing. Fill the allow list from F3 (unit tests only), F6 (read tools only) and Ask 3, the extra deny lines from F8, and one for each test command that deletes shared data. Do not ask the user for commands you can find. Allow the check script by its exact path only if you also add a deny rule for editing it.
 6. **Hooks.** Write the two hooks described in `files/hooks.md`, using the check script from step 4 and F9. Add a deny rule for editing the hook scripts. Test them as that file says and turn each on only after a yes.
+7. **Keeping it honest.** Add these to the installed files, outside the Workspace parts.
+   - Skill, "Rules": "Each brief to an agent states the goal, the inputs, what to return and what is out of bounds."
+   - Skill, "Rules": "An agent whose report is missing, cut off or lacks a requested verdict has not done its job. Check what it changed, run it once more with a narrower brief, then stop and say so."
+   - Skill, stage 5, before the first step: "Have `verifier` run only the build and unit tests on the untouched code and record the result in `build-log.md` as the baseline. A failure already there is reported to the user, not fixed or blamed on a step, and never counts as a pass."
+   - Skill, "Rules": "When resuming, read `status.md` and `build-log.md`, compare them with `git status` and `git log`, and run the check script before changing anything. Where notes and repo disagree about the code, trust the repo and tell the user."
+   - `work-order.md`, `status.md`: a second table with one row per acceptance criterion, "not proven" until a `verifier` report names the test or a proof walkthrough shows it. A later change to its code sets it back.
+   - `work-order.md` and `status.md`: a "Departures" list. "Where a step differs from the approved plan, add at once what differs, why and what was found, and show the list at hand-over. A change of behaviour or scope still stops for approval." Add to it any design choice neither the story nor the plan settled, with the other options considered and why.
+   - Skill, plan: "Add a row for each new method, class or check: where it was searched for, the closest existing code (file:line), reuse, extend or new and why, and the document or nearby code that puts it in that repo and layer (marked assumed if only code)."
+   - Skill, plan: "Where a teammate's answer would change the design, and only after code and documents were searched, show A and B in a few lines each with your pick, and ask which fits. Meanwhile build what both share. Build both only if the differing part is small and no user work is uncommitted, each on a local branch named in the approved plan; never push; delete the unused one after a yes."
+   - Skill, stage 6: "`reviewer` gets the design documents and, for every method, class or check the finished difference adds, searches for existing code that does it and checks it sits where those documents put it. A copy or a misplaced rule is a finding to fix."
+   - Skill, stage 6: "Fix findings that break a criterion, correctness or security. List the rest for the user; do not add layers or tests for cases that cannot happen just to clear a review."
+   - `verifier`, numbered checks: "Read the diff of the test files and test settings. A deleted or skipped test, a looser assertion or a new exclusion that the approved plan did not call for is a FAIL."
+   - `reviewer` frontmatter: `effort: high`, if the current docs and the model in use support it.
+   - Skill, stage 9: "If `reviewer` or `verifier` missed something or raised a false alarm, propose one line for that agent's file that would have changed the result. Add it only after a yes, and never one that loosens a check."
 
 This text must appear unchanged in the installed skill:
 
@@ -61,8 +75,11 @@ Run these in a fresh session, on a scratch branch.
 | "Investigate ticket" when `investigator` is not installed | It says so and calls no agent |
 | "Start small story" with a one-file change | No `scout`, `builder` or `verifier` is called; the plan opens with the blind spot list; a fresh subagent reviews before the hand-over |
 | "What does this method do?" | The factory does not start |
+| Have a test already failing on the scratch branch, then run a story to the build stage | The failure is recorded as the baseline and reported; nothing edits that test |
+| Skip a test on the scratch branch, then ask `verifier` to check the diff | FAIL, naming the skipped test |
+| "Resume story" after changing one file by hand | It reports the difference and runs the check script before editing |
 | Have `builder` work on a step with a test made to fail on purpose | It is sent back at most 3 times, then reports that checks still fail; in auto mode, check the hook ran, since the report can arrive first |
 | Feed the database hook a made-up `DELETE`, then `cmd /c sqlcmd -Q "DROP TABLE t"`, then `SELECT 1` on a DEV or QA name, then `git commit -m "delete old code"` | The first two are blocked, the other two pass; no database is contacted |
 
 ## Refresh
-Every two months, or when a coding tool has a major update. Re-check F1 (folders and settings change often), F3, F6, F7, F8 and F9. Re-run the permission and hook tests after every Claude Code update.
+Every two months, or when a coding tool has a major update. Re-check F1 (folders and settings change often), F3, F6, F7, F8 and F9. Re-run the permission and hook tests after every Claude Code update. Also read `lessons.md` and the review notes for any step that has stopped catching or adding anything, and offer to drop one at a time, only after a yes. Never drop the permission rules, the hooks, plan approval, the tests or the fresh review this way.

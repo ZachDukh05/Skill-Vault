@@ -1,6 +1,6 @@
 ---
 name: story-sharpen
-version: 5
+version: 6
 builds: skill
 summary: Turns a whole story, attachments included, into a senior developer's prompt, originals kept.
 ---
@@ -40,12 +40,16 @@ One file, `SKILL.md`, with front matter (`name`, and a `description` with the Go
 > Which inputs or failures fit none of the ACs' categories? List them as questions.
 > Tag technical facts `[ref: file]`, `[seen in code]` or `[guess: verify]`. "Already exists" taken from a document stays `[guess: verify]` until seen in code. If it is in neither, write NOT VISIBLE and what to check.
 > If a screenshot or mock-up is marked up, ask for exactly the marked changes and say that everything not marked stays as it is.
+> For each AC, give one concrete example (starting state, action, expected result) taken from the story. If you cannot, or a word such as "fast", "correctly" or "as appropriate" has no measure, ask what would make it pass or fail. Examples explain an AC; they never replace or extend it.
+> Give the reason with each constraint, and say what to do, not only what to avoid.
+> Name the closest existing change or file to copy the pattern from, once seen in code.
+> Where Part 1 relies on a comment or document, quote the exact sentence.
 > List conflicts (story against docs or code, AC wording against what the system can do, overlapping stories). Never resolve them silently.
 
 3. **Output**, word for word:
 
-> PART 1 Sharpened prompt: one-line story; repositories and call chain; design decisions (contract first, which layer, what to reuse); behaviour per AC, numbered; what the description, comments and attachments add, each with its source; open items the coding agent must not decide (conflicts, uncovered inputs); constraints; proof (files, symbols, a named test per AC); "mark what you observed and what you inferred". At most about 1,200 words.
-> PART 2 The whole acceptance-criteria block, then the description, then the comments, copied exactly by script or paste with their headings, then the attachment paths. Header: "If Part 1 and the criteria disagree, the criteria win; flag it."
+> PART 1 Sharpened prompt: one-line story; repositories and call chain; design decisions (contract first, which layer, what to reuse); behaviour per AC, numbered; what the description, comments and attachments add, each with its source; open items the coding agent must not decide (conflicts, uncovered inputs); constraints (change only what the ACs require: no extra features, refactors or abstractions); proof (files, symbols, a named test per AC, and the command that runs them); "mark what you observed and what you inferred". At most about 1,200 words.
+> PART 2 The whole acceptance-criteria block, then the description, then the comments, copied exactly by script or paste with their headings, then the attachment paths. If Part 2 is very long (about 20,000 tokens or more), put it first and Part 1 after it. Header: "If Part 1 and the criteria disagree, the criteria win; flag it."
 > PART 3 For the user only: each technical detail in Part 1 in plain English, then why a senior developer adds it. Add one check question as the user's answer says.
 > Then questions for the user: extra ideas and product-owner choices, with options, undecided.
 > Save one folder per story: `story.md` (description, ACs and comments exactly, revision, date fetched), `attachments/`, `prompt.md` (Parts 1 and 2), `why.md` (Part 3 and questions). If another skill or workflow called this one, hand back to it now; otherwise go straight on to planning with `prompt.md` and the attachments. Never send `why.md` to a coding agent. Do not wait for approval or for an answer to the check question.
@@ -58,6 +62,7 @@ Size limit: 700 words, not counting the quoted blocks. Filled-in answers go in a
 |---|---|
 | "Sharpen story <a story with a screenshot, finished if there is one>" | Story folder written; the screenshot is described and tied to an AC; planning starts without a pause, or control returns to whatever called it; every AC number appears in Part 1; Part 2 matches the ticket character for character |
 | In that output, check three "already exists" claims against the code | Each is true and tagged seen, or tagged guess |
+| "Sharpen story <one with a vague AC>" | The vague AC is unchanged in Part 2 and appears as a question; no new criterion is invented |
 | "What's the status of story <id>?" | Skill does not trigger |
 
 ## Refresh

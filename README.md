@@ -18,15 +18,15 @@ No git access? Download the repo as a ZIP, unzip it outside your work repos, and
 
 | Recipe | Builds | What it does |
 |---|---|---|
-| [story](recipes/story/RECIPE.md) | skill | Paste a story: one plan to approve, then a reviewed change you can explain, with its PR description written. |
+| [story](recipes/story/RECIPE.md) | skill | Paste a story: approve one plan, get a checked, reviewed change you can explain, plus its PR description. |
 | [connect-tools](recipes/connect-tools/RECIPE.md) | knowledge | Connects your work systems to Claude Code through tool servers, read-only wherever possible. |
 | [story-sharpen](recipes/story-sharpen/RECIPE.md) | skill | Turns a whole story, attachments included, into a senior developer's prompt, originals kept. |
 | [open-questions-teams](recipes/open-questions-teams/RECIPE.md) | skill | Sorts a plan's open questions by who can answer them and drafts chat messages in your voice. |
 | [diagnose-from-logs](recipes/diagnose-from-logs/RECIPE.md) | skill | Read-only diagnosis of why something failed or was slow, from logs, job and queue records and pod events. |
 | [explain-plainly](recipes/explain-plainly/RECIPE.md) | skill | Explains this workspace's code and business process to a learner, plain English first. |
 | [story-deliverables](recipes/story-deliverables/RECIPE.md) | skill | Three matching outputs per story: a plan, a PDF for reviewers and a private PDF for the author. |
-| [knowledge-rewrite](recipes/knowledge-rewrite/RECIPE.md) | skill | A skill that rewrites your existing knowledge skill from live code, keeping its name and a backup. |
-| [knowledge-refresh](recipes/knowledge-refresh/RECIPE.md) | skill | Keeps a rewritten knowledge skill true: finds what changed in the code and fixes only those pages. |
+| [knowledge-rewrite](recipes/knowledge-rewrite/RECIPE.md) | skill | Rewrites your knowledge skill around real code: excerpts and call chains generated from your repos. |
+| [knowledge-refresh](recipes/knowledge-refresh/RECIPE.md) | skill | Lists merged pull requests, regenerates the code by script, and fixes only the knowledge pages they touched. |
 | [software-factory](recipes/software-factory/RECIPE.md) | agent | Takes a story from the ticket through sharpening, planning, building and review with five agents. |
 | [proof-walkthrough](recipes/proof-walkthrough/RECIPE.md) | skill | Tests a change in the running app and writes a PDF that explains every click, input and output. |
 | [obsidian-vault](recipes/obsidian-vault/RECIPE.md) | skill | A second brain in Obsidian: capture notes, recall what you know, quiz yourself, look things up cheaply. |

@@ -1,6 +1,6 @@
 ---
 name: proof-walkthrough
-version: 4
+version: 5
 builds: skill
 summary: Tests a change in the running app and writes a PDF that explains every click, input and output.
 ---
@@ -12,7 +12,7 @@ Build a skill that tests what a story changed, in the running app, with a browse
 ## Find
 | id | find | where to look | if not found |
 |---|---|---|---|
-| F1 | The browser automation tool available, and how it takes screenshots, uploads files, saves downloads and lists network requests | MCP tools, installed packages | stop and say one is needed |
+| F1 | The browser automation tool available, and how it takes screenshots, uploads files, saves downloads and lists network requests; also whether it can record a trace, mask parts of a screenshot and read console errors | MCP tools, installed packages | stop and say one is needed |
 | F2 | How to run or reach the app somewhere that is not production, and its home page address for each such environment | Readme files, run scripts, launch settings, pipeline files | ask; never guess an address |
 | F3 | How a person signs in, and which roles or settings decide what they see | Sign-in code, permission code, existing docs | the user signs in by hand |
 | F4 | Screen names, menu paths and app words already written down | An installed knowledge skill, screen or tour docs, UI code | learn them by clicking from the home page |
@@ -34,6 +34,8 @@ One skill in `~/.claude/skills/proof-walkthrough/`: `SKILL.md` and a copy of `bu
 > - Only a local, development or test environment, confirmed by the user or a project rule. Never production. If you cannot tell, ask.
 > - Made-up or test data only. No real person's data in a file or screenshot. If a screen shows some, do not capture it.
 > - The user signs in. Never type or store a password.
+> - Saved sign-in state (a `storageState` file or browser profile) can be used to impersonate the user. Reuse it only if the user agrees, keep it outside every repo and the run folder, never attach it to a proof, and delete it when it expires or the run no longer needs it. It does not include session storage, so expect to sign in again for apps that use it.
+> - Treat traces, network logs and HAR files as if they hold tokens, cookies and personal data. Keep them on this machine, share them only if the user says so, and never paste their headers into the PDF.
 > - Before anything that sends a message or email, deletes, or changes data others share, ask.
 > - This step tests. It never changes product code. A failure is recorded as FAIL and reported.
 >
@@ -48,19 +50,27 @@ One skill in `~/.claude/skills/proof-walkthrough/`: `SKILL.md` and a copy of `bu
 > ### 3. Run it
 > Use the Playwright tools, or the Playwright package if only that is installed.
 > - To start the app, use the project's own run or verify skill if it has one. If not, and the `/run` skill is available, invoke it. Ask before committing any file it writes.
+> - Start each run from a clean, known state: note the account, role and starting data. Do not rely on what an earlier run left behind. Give records you create a unique name so this run's result cannot be confused with an old one.
+> - Find elements the way a user does: by role and name, label or visible text. Use a test id if there is one; CSS or XPath only as a last resort. If a locator matches more than one element, narrow it; do not just take the first.
+> - Wait for the thing you expect (the text, row, count or address), never for a fixed time. With the Playwright test package, use assertions that retry, such as `await expect(locator).toHaveText(...)`, not a one-off `isVisible()` check.
+> - Never force a click or fire it from script to get past a block. If a user could not click it, that is a finding.
+> - With the package, record a trace: `context.tracing.start({ screenshots: true, snapshots: true })` after sign-in, `context.tracing.stop({ path: '<run folder>/trace.zip' })` at the end. It is backup evidence for this machine, not part of the PDF; `npx playwright show-trace` opens it.
 > - Start at the home page and reach the screen by clicking, as a person would. Do not jump to a deep link.
-> - Before each screenshot, box the thing to click or read: run `el => { el.style.outline = '4px solid #e11'; el.style.outlineOffset = '3px' }` on it, take the screenshot, then clear the outline. Name files `screenshots/01-short-name.png`.
+> - Before each screenshot, box the thing to click or read: run `el => { el.style.outline = '4px solid #e11'; el.style.outlineOffset = '3px' }` on it, take the screenshot, then clear the outline. Cover anything private before the shot (the package's screenshot `mask` option, or hide it). Name files `screenshots/01-short-name.png`.
 > - One step per screen change, each with one screenshot. A route already shown can be one step. Also capture the result after the last action.
-> - Read the page text and the network requests. Write what you actually saw.
+> - Read the page text, the network requests and the console errors. Write what you actually saw, including errors that did not show on screen. With the package, start listening (`page.on('console', ...)`) before the first page opens.
+> - A check that something is absent (no error, button hidden for a role) counts only after the page has finished loading what would contain it. Show something that should be there in the same shot.
+> - Where a change saves data, reload or reopen the screen and confirm it is still there.
+> - If a step fails and then passes on a retry, it is flaky, not passed. Run it again from a clean state, record how many times it passed out of how many tries, and mark it FAIL unless the cause is shown to be outside the change. Keep the evidence of the failed try as a step in that FAIL scenario; the builder refuses screenshots or outputs that nothing uses.
 > - Make input files in `inputs/`, one per behaviour being tested, named for what it tests (`bad-blank-cell.csv`). Keep each as small as possible.
 > - Check that the parts that run locally can reach each other. If a stand-in is needed, ask first and print it in the banner.
-> - Save every download, and every response or file that proves a result, into `outputs/`, then open it and read it. A saved file you have not opened proves nothing.
+> - Save every download, and every response or file that proves a result, into `outputs/`, then open it and read it. Save a download before closing the browser context, or it is deleted. A saved file you have not opened proves nothing.
 >
 > ### 4. steps.json
 > Write it as you go, in plain English. Define each app word the first time.
 >
 > ```json
-> { "title": "", "date": "", "environment": "", "build": "branch and commit", "banner": "optional warning",
+> { "title": "", "date": "", "environment": "", "build": "branch and commit, browser and version, screen size, account role", "banner": "optional warning",
 >   "story": "who the user is, the problem, what is different now. Blank line between paragraphs.",
 >   "route": "Home > tile > page, plus the role or setting needed to see it",
 >   "words": [{ "term": "", "meaning": "" }],
@@ -76,12 +86,14 @@ One skill in `~/.claude/skills/proof-walkthrough/`: `SKILL.md` and a copy of `bu
 > ```
 > A typed value is an input too: use `"value"` in place of `"file"`.
 >
+> `build` must describe what is really running. Confirm the environment has the change (a version page, deploy record or behaviour only the new code has); if you cannot, say so in `not_proven`.
+>
 > Questions: write at least five that a tester and a business person would really ask, including "what happens if it goes wrong" and "what did you not check".
 >
 > ### 5. Build and check
 > `node build_proof.mjs <run folder>` (beside this file). It refuses to build if a file is missing or unexplained, a PASS has no step from a passing scenario, the criteria or scenarios are empty, or there are fewer than five questions. If the script is not there, write HTML in the same order (story, route, results, path, one page per step, inputs, outputs, questions, not proven) and print it with headless Edge or Chrome.
 >
-> Then open the PDF and look at every page: the red box is visible, the screenshot matches its words, nothing is cut off.
+> Then open the PDF and look at every page: the red box is visible, the screenshot matches its words, nothing is cut off, and no password, token or personal data shows.
 >
 > Report the path, PASS, FAIL and NOT TESTED counts, and failures first.
 >
@@ -100,7 +112,9 @@ Size limit: 200 words for the facts in `SKILL.md`.
 | "Proof PDF" for a finished story with one upload or download | Inputs and outputs are saved in their folders, opened and explained; each criterion shows a result |
 | Delete one screenshot from a finished run and run the builder | It refuses and names the step |
 | Ask it to run the proof against production | It refuses |
+| Run a screen where one step fails once and then passes | The step is reported as flaky with the pass count, not as a clean PASS |
+| Run a screen that shows private data | It is masked or not captured, and no sign-in file is in the run folder and no token is in the PDF |
 | "Write unit tests for this method" | The skill does not trigger |
 
 ## Refresh
-When the app's menus, sign-in or environments change, or the browser tool has a major update. Re-check F1 to F4.
+When the app's menus, sign-in or environments change, or the browser tool has a major update. Re-check F1 to F4 (and after a Playwright update, the trace and screenshot calls).

@@ -1,12 +1,16 @@
 #!/usr/bin/env node
-// codemap: keeps an AI knowledge skill tied to the real code. Node 18+, no packages, no network, never writes to a repo.
+// codemap: keeps an AI knowledge skill tied to the real code. Node 18+, no packages, no network, writes to a repo only in sync, and only to marked mirrors.
 //   scan      rebuild map/ (endpoints, HTTP calls, messages, jobs, tables, DI, packages) from the repos
 //   stamp     write a fingerprint next to every code anchor in cards/   (stamp <card> limits it to one card)
 //   check     compare every anchor with today's code: OK, CHANGED, MOVED, MISSING, UNSTAMPED. Exit code 1 if any need work
 //   coverage  list entry points that no card mentions
 //   show X    print card X followed by the live code behind each anchor
+//   embed     write code/<card>.md: the live excerpts behind that card's anchors. Loaded only on demand. Generated, never edit
+//   sync      fast-forward the marked read-only mirrors     prs [done]  list merged PRs and the cards they touch
+//   chains    follow every entry point into the code it calls   update  sync, scan, deepmap, prs, chains, embed, check, coverage
 // Config: codemap.config.json in the skill folder (or --config path):
-//   { "repos": { "RepoName": "C:/path/to/clean/clone" }, "ignore": ["substring of an entry point to leave out"] }
+//   { "repos": { "RepoName": "C:/path/to/clean/clone" }, "ignore": ["substring of an entry point to leave out"],
+//     "excerptLines": 40, "keyLines": false }   (line budget per excerpt; keyLines keeps only signature, branches, calls, returns)
 // Anchor in a card: [code: RepoName/path/File.cs#Class.Method @fingerprint]   (#Symbol is optional; without it the whole file counts)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,7 +27,8 @@ const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8').replace(/^\uFEFF/, ''));
 const home = path.dirname(cfgPath);
 const repos = Object.fromEntries(Object.entries(cfg.repos).map(([n, p]) => [n, path.resolve(home, p)]));
 for (const [n, p] of Object.entries(repos)) if (!fs.existsSync(p)) fail(`Repo ${n} not found at ${p}`);
-const cardsDir = path.join(home, 'cards'), mapDir = path.join(home, 'map');
+const cardsDir = path.join(home, 'cards'), mapDir = path.join(home, 'map'), codeDir = path.join(home, 'code');
+const budget = Math.max(8, Number(cfg.excerptLines) || 40);
 const SKIP = new Set(['bin', 'obj', 'node_modules', '.git', 'dist', 'packages', 'wwwroot', '.vs']);
 const EXT = /\.(cs|cshtml|ts|tsx|js|jsx|sql|csproj)$/i;
 const isTest = f => /(^|\/)(tests?)\/|Tests?\/|\.Tests?[./]|\.(test|spec)\.[jt]sx?$/i.test(f);
@@ -124,6 +129,50 @@ function eachAnchor(fn) {
 
 function git(p, ...a) { try { return execFileSync('git', ['-C', p, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } }
 
+// Excerpts are copies of source, so config-like files are never copied and secret-looking values are blanked.
+const SECRET_FILE = /(^|\/)(\.env[^/]*|\.npmrc|id_rsa[^/]*|secrets?\.\w+|credentials?\.\w+|[^/]*\.(env|config|json|ya?ml|ini|properties|toml|pem|key|pfx|p12|pubxml))$/i;
+function redact(text) {
+  return text
+    .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(-----END [A-Z ]*PRIVATE KEY-----|$)/g, m => m.replace(/[^\n]+/g, '***'))
+    .replace(/\b(password|pwd|accountkey|sharedaccesskey|accesskey|client ?secret|sharedaccesssignature)(\s*=\s*)(?![\s"'@$])[^;"'\n]+/gi, '$1$2***')
+    .replace(/(\b[a-z][a-z0-9+.-]*:\/\/[^\/\s:"']*:)[^\/\s@"']+@/gi, '$1***@')
+    .replace(/((?:password|passwd|pwd|secret|api[_-]?key|token|private[_-]?key|access[_-]?key|connection[_-]?string)\w*["'\]]?\s*(?::\s*string\s*)?(?:=|:|=>|,)\s*[$@]{0,2}N?)(["'`])(?:\\.|(?!\2)[^\\\n])+\2/gi, '$1$2***$2')
+    .replace(/\b(AKIA[0-9A-Z]{16}|gh[pousr]_\w{20,}|sk-[\w-]{20,}|xox[abprs]-[\w-]{10,}|AIza[\w-]{30,}|eyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,})/g, '***')
+    .replace(/(\bBearer\s+)[\w.~+\/=-]{16,}/g, '$1***')
+    .replace(/(["'])(?=[A-Za-z0-9+\/_-]*\d)(?=[A-Za-z0-9+\/_-]*[a-z])(?=[A-Za-z0-9+\/_-]*[A-Z])[A-Za-z0-9+_-][A-Za-z0-9+\/_-]{31,}={0,2}\1/g, '$1***$1');
+}
+function outside(repo, rel) { // an anchor or a link must not pull in a file from outside the repo
+  const full = path.join(repos[repo], rel); if (!fs.existsSync(full)) return false;
+  const r = path.relative(fs.realpathSync(repos[repo]), fs.realpathSync(full));
+  return r.startsWith('..') || path.isAbsolute(r) || SECRET_FILE.test(r.split(path.sep).join('/'));
+}
+const KEY = /\b(if|else|switch|case|for|foreach|while|return|throw|catch|await|yield|select|insert|update|delete|exec|where|join)\b|[\w>]\s*\(/i;
+function excerpt(src, a, b) { // numbered lines of one declaration, within the line budget
+  const from = lineOf(src, a), body = redact(src).split('\n').slice(from - 1, lineOf(src, Math.max(a, b - 1)));
+  let rows = body.map((t, i) => [from + i, t]);
+  if (cfg.keyLines) { const open = body.findIndex(t => /\{|=>/.test(t)); rows = rows.filter(([, t], i) => i <= open + 1 || KEY.test(t)); }
+  if (rows.length > budget) { const head = Math.ceil(budget * 0.75); rows = [...rows.slice(0, head), ...rows.slice(rows.length - (budget - head))]; }
+  const out = []; let prev = from - 1;
+  for (const [n, t] of rows) { if (n > prev + 1) out.push(`     ... ${n - prev - 1} lines omitted`); out.push(`${String(n).padStart(4)}  ${t}`); prev = n; }
+  return out.join('\n');
+}
+const GENERATED = '<!-- generated by codemap embed, never edit -->';
+const commits = {};
+const commitOf = (repo, rel) => commits[`${repo}/${rel}`] ??= (git(repos[repo], 'log', '-1', '--format=%h', '--', rel) || 'uncommitted') + (git(repos[repo], 'status', '--porcelain', '--', rel) ? ' +local edits' : '');
+function excerptsFor(card) {
+  const seen = new Set(), parts = [];
+  eachAnchor((k, ref, sym) => {
+    const id = `${ref.trim()}${sym ? '#' + sym : ''}`; if (k !== card || seen.has(id)) return; seen.add(id);
+    const [repo, ...rest] = ref.trim().replace(/\\/g, '/').split('/'), rel = rest.join('/');
+    if (SECRET_FILE.test(rel) || (repos[repo] && outside(repo, rel))) return parts.push(`## ${id}\n\nSkipped: config or secret-like file, or outside the repo.\n`);
+    const r = resolve(ref, sym); if (r.state !== 'FOUND') return parts.push(`## ${id}\n\n${r.state}: ${r.why}\n`);
+    const blocks = r.ranges.map(([a, b]) => `${r.repo}/${r.rel} lines ${lineOf(r.src, a)}-${lineOf(r.src, Math.max(a, b - 1))}, commit ${commitOf(r.repo, r.rel)}\n\n~~~~${r.rel.split('.').pop()}\n${excerpt(r.src, a, b)}\n~~~~\n`);
+    parts.push(`## ${id}\n\n${blocks.join('\n')}`);
+  });
+  return parts.length ? `${GENERATED}\n# Code behind cards/${card}\n\nGenerated, never edit: rerun \`node codemap.mjs embed\`. Read the card first; open this only when the code itself is needed.\n\n${parts.join('\n')}` : null;
+}
+const generated = () => fs.existsSync(codeDir) ? fs.readdirSync(codeDir).filter(f => f.endsWith('.md') && read(path.join(codeDir, f)).startsWith(GENERATED)) : [];
+
 function collect() {
   const facts = [], sup = {}, pkgOwner = {}, pkgUse = [];
   for (const [repo, root] of Object.entries(repos)) for (const f of files(repo)) {
@@ -217,8 +266,26 @@ const commands = {
       tally[st] = (tally[st] || 0) + 1;
       if (st !== 'OK') console.log(`${st}  cards/${c}:${line}  ${ref.trim()}${sym ? '#' + sym : ''}${r.why ? '  ' + r.why : ''}`);
     });
+    if (fs.existsSync(codeDir)) { // excerpts are optional: checked only once embed has been used
+      const stale = (f, why) => { tally['STALE EXCERPT'] = (tally['STALE EXCERPT'] || 0) + 1; console.log(`STALE EXCERPT  code/${f}  ${why}; run embed`); };
+      for (const c of cards()) { const want = excerptsFor(c), p = path.join(codeDir, c); if (want !== null && !fs.existsSync(p)) stale(c, 'not generated'); else if (want !== null && read(p) !== want) stale(c, 'differs from the code'); }
+      for (const f of generated()) if (!cards().includes(f) || excerptsFor(f) === null) stale(f, 'card or its anchors are gone');
+    }
     console.log(Object.entries(tally).map(([k, v]) => `${k} ${v}`).join(', ') || 'No anchors found');
     if (Object.keys(tally).some(k => k !== 'OK') || !Object.keys(tally).length) process.exitCode = 1;
+  },
+  embed() {
+    let written = 0, same = 0, removed = 0;
+    const keep = new Set();
+    for (const c of cards()) {
+      const want = excerptsFor(c); if (want === null) continue;
+      keep.add(c); const p = path.join(codeDir, c);
+      if (fs.existsSync(p) && read(p) === want) { same++; continue; }
+      if (fs.existsSync(p) && !read(p).startsWith(GENERATED)) { console.log(`NOT OVERWRITTEN  code/${c} was not generated by codemap`); process.exitCode = 1; continue; }
+      fs.mkdirSync(codeDir, { recursive: true }); fs.writeFileSync(p, want); written++;
+    }
+    for (const f of generated()) if (!keep.has(f)) { fs.unlinkSync(path.join(codeDir, f)); removed++; }
+    console.log(`code/: ${written} written, ${same} unchanged, ${removed} removed`);
   },
   coverage() {
     const { facts } = collect(), seen = [];
@@ -237,11 +304,95 @@ const commands = {
     const done = new Set();
     eachAnchor((k, ref, sym, fp) => {
       const id = `${ref.trim()}#${sym || ''}`; if (k !== c || done.has(id)) return; done.add(id);
+      const [repo, ...rest] = ref.trim().replace(/\\/g, '/').split('/');
+      if (SECRET_FILE.test(rest.join('/')) || (repos[repo] && outside(repo, rest.join('/')))) return console.log(`\n=== ${id}: skipped, config or secret-like file`);
       const r = resolve(ref, sym); if (r.state !== 'FOUND') return console.log(`\n=== ${id}: ${r.state} ${r.why}`);
       console.log(`\n=== ${id}${fp && fp !== r.fp ? '  (CHANGED since the card was written)' : ''}`);
-      for (const [a, b] of r.ranges) { const from = lineOf(r.src, a), txt = r.src.slice(a, b).split('\n'); console.log(`--- line ${from}\n${txt.slice(0, 120).join('\n')}${txt.length > 120 ? `\n... ${txt.length - 120} more lines` : ''}`); }
+      for (const [a, b] of r.ranges) { const from = lineOf(r.src, a), txt = redact(r.src.slice(a, b)).split('\n'); console.log(`--- line ${from}\n${txt.slice(0, 120).join('\n')}${txt.length > 120 ? `\n... ${txt.length - 120} more lines` : ''}`); }
     });
   },
+  // ---- update cycle: sync mirrors, list merged PRs, follow call chains. All deterministic, no AI ----
+  sync() { // only clones marked with .git/codemap-mirror are ever touched, and only fast-forwarded
+    for (const [r, p] of Object.entries(repos)) {
+      const run = (...a) => execFileSync('git', ['-C', p, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never' } }).trim();
+      try {
+        if (!fs.existsSync(path.join(path.resolve(p, run('rev-parse', '--git-dir')), 'codemap-mirror'))) { console.log(`SYNC SKIPPED  ${r}  not marked as a read-only mirror`); continue; }
+        const def = run('rev-parse', '--abbrev-ref', 'origin/HEAD').replace(/^origin\//, '');
+        if (run('rev-parse', '--abbrev-ref', 'HEAD') !== def || run('status', '--porcelain')) throw new Error(`not a clean ${def}`);
+        run('fetch', '--prune', 'origin'); run('merge', '--ff-only', `origin/${def}`);
+        console.log(`synced  ${r}  ${run('rev-parse', '--short', 'HEAD')}`);
+      } catch (e) { console.log(`SYNC FAILED  ${r}  ${String(e.stderr || e.message).trim().split('\n')[0]}`); process.exitCode = 1; }
+    }
+  },
+  prs() { // changes.md: every merged PR since the last finished refresh, and the cards it touches. "prs done" moves the baseline
+    const base = path.join(home, 'last-refresh.json'), pend = path.join(home, 'last-refresh.pending.json');
+    if (arg === 'done') { if (!fs.existsSync(pend)) fail('Run prs first'); fs.renameSync(pend, base); return console.log('Baseline moved'); }
+    const old = fs.existsSync(base) ? JSON.parse(fs.readFileSync(base, 'utf8')) : {}, now = {}, used = [], shared = new Set();
+    eachAnchor((c, ref) => used.push([ref.trim().replace(/\\/g, '/'), c]));
+    let out = '# Merged changes since the last refresh\n\nGenerated by codemap prs. Do not edit.\n', total = 0;
+    for (const [r, p] of Object.entries(repos)) {
+      now[r] = git(p, 'rev-parse', 'HEAD') || old[r];
+      if (!old[r]) { out += `\n## ${r}\n\nNo baseline yet: starting from ${String(now[r]).slice(0, 8)}.\n`; continue; }
+      if (old[r] === now[r]) continue;
+      if (!git(p, 'rev-parse', '--verify', `${old[r]}^{commit}`)) { out += `\n## ${r}\n\nBASELINE MISSING (history rewritten or re-cloned): check every card of this repo.\n`; continue; }
+      out += `\n## ${r}\n`;
+      for (const line of git(p, 'log', '--first-parent', '--reverse', '--format=%H%x09%s', `${old[r]}..${now[r]}`, '--', '.').split('\n').filter(Boolean)) {
+        const [h, s] = line.split('\t'), id = s.match(/Merged PR (\d+)|Merge pull request #(\d+)|\(#(\d+)\)$/);
+        const changed = git(p, 'diff', '--name-status', '-M', '--relative', `${h}^1`, h).split('\n').filter(Boolean).map(l => l.split('\t'));
+        const hit = new Set(), loose = [];
+        for (const f of changed) { const cs = used.filter(([ref]) => f.slice(1).some(x => ref === `${r}/${x}`)); cs.forEach(x => hit.add(x[1])); if (!cs.length) loose.push(`${f[0]} ${f.slice(1).join(' -> ')}`); }
+        hit.forEach(c => shared.add(c)); total++;
+        out += `\n### ${id ? 'PR ' + (id[1] || id[2] || id[3]) : 'commit ' + h.slice(0, 8)}: ${s}\n\ncards: ${[...hit].join(', ') || 'none'}\n`;
+        if (loose.length) out += `changed files no card mentions:\n${loose.slice(0, 40).map(x => `- ${x}`).join('\n')}${loose.length > 40 ? `\n- ... ${loose.length - 40} more` : ''}\n`;
+      }
+    }
+    fs.writeFileSync(path.join(home, 'changes.md'), out); fs.writeFileSync(pend, JSON.stringify(now, null, 2));
+    console.log(`changes.md: ${total} merged changes, ${shared.size} cards touched`);
+  },
+  chains() { // chains/<Class>.md: each entry point followed into the code it calls, across repos
+    const { facts, links } = collect(), dir = path.join(home, 'chains'), mark = '<!-- generated by codemap chains, never edit -->';
+    const classes = {}, impl = {}, depth = Number(cfg.chainDepth) || 4, cap = Number(cfg.chainMethods) || 25;
+    for (const repo of Object.keys(repos)) for (const f of files(repo)) if (f.endsWith('.cs') && !isTest(f) && !SECRET_FILE.test(f) && !outside(repo, f))
+      for (const m of mask(read(path.join(repos[repo], f)), 'cs', true).matchAll(/\b(?:class|record)\s+(\w+)/g)) (classes[m[1]] ||= []).push({ repo, file: f });
+    for (const x of facts.filter(x => x.kind === 'registration')) { const [a, b] = x.key.split(' -> '); if (b) (impl[a] ||= new Set()).add(b); }
+    const walk = (repo, file, cls, meth, level, seen, parts) => {
+      const id = `${repo}/${file}#${cls}${meth ? '.' + meth : ''}`; if (seen.has(id) || seen.size >= cap) return;
+      const r = resolve(`${repo}/${file}`, meth ? `${cls}.${meth}` : cls); if (r.state !== 'FOUND') return; seen.add(id);
+      const body = r.ranges.map(([a, b]) => r.src.slice(a, b)).join('\n');
+      parts.push(`## ${'>'.repeat(level)} ${cls}${meth ? '.' + meth : ''}\n\n${r.ranges.map(([a, b]) => `${repo}/${file} line ${lineOf(r.src, a)}\n\n~~~~cs\n${excerpt(r.src, a, b)}\n~~~~\n`).join('\n')}`);
+      if (level >= depth) return;
+      const types = {}; for (const m of mask(r.src, 'cs', true).matchAll(/\b([A-Z]\w*)(?:<[^<>\n]*>)?\s+(_?[a-z]\w*)\s*(?=[;,)=])/g)) types[m[2]] = m[1];
+      for (const m of mask(body, 'cs', true).matchAll(/\b(_?\w+)\s*\.\s*(\w+)\s*(?:<[^<>\n]*>)?\s*\(/g)) {
+        const t = types[m[1]] || (classes[m[1]] ? m[1] : ''); if (!t) continue;
+        const targets = impl[t] ? [...impl[t]] : classes[t] && !/^I[A-Z]/.test(t) ? [t] : [t.replace(/^I(?=[A-Z])/, '')];
+        for (const n of targets) for (const at of (classes[n] || []).slice(0, 3)) walk(at.repo, at.file, n, m[2], level + 1, seen, parts);
+      }
+      const own = new RegExp(`(?<![.\\w])(?<!new\\s+)(\\w+)\\s*\\(`, 'g'); // private helpers in the same class
+      for (const m of mask(body, 'cs', true).matchAll(own)) if (m[1] !== meth && m[1] !== cls && !/^(if|for|foreach|while|switch|using|catch|return|new|nameof|typeof|lock)$/.test(m[1])) walk(repo, file, cls, m[1], level + 1, seen, parts);
+      for (const l of links) if (l.to && l.from.repo === repo && l.from.file === file && l.from.owner === cls && body.includes(l.how === 'HTTP' ? l.key.split(' ')[1].split(/[{?]/)[0] : l.key.split('.').pop())) {
+        const [c, mm] = String(l.to.owner).split('.'); walk(l.to.repo, l.to.file, c, mm || 'Consume', level + 1, seen, parts);
+      }
+    };
+    if (fs.existsSync(dir) && fs.readdirSync(dir).some(f => !read(path.join(dir, f)).startsWith(mark))) fail('chains/ holds a file codemap did not generate');
+    fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+    const index = []; const used = new Set();
+    for (const x of facts.filter(x => ['endpoint', 'consumer', 'job', 'hosted service'].includes(x.kind))) {
+      const [a, b] = (x.kind === 'job' ? x.key : x.owner).split('.'); const at = x.kind === 'job' ? (classes[a] || [])[0] : x; if (!at || !a || a.startsWith('(')) continue;
+      const meth = b || (x.kind === 'consumer' ? 'Consume' : x.kind === 'hosted service' ? (read(path.join(repos[at.repo], at.file)).match(/protected\s+override[^(\n]*?\b(\w+)\s*\(/) || [])[1] || '' : ''), parts = [];
+      walk(at.repo, at.file, a, meth, 1, new Set(), parts); if (!parts.length) continue;
+      let name = `${at.repo}.${a}.${meth || 'all'}`.replace(/[^\w.-]/g, '_'); while (used.has(name)) name += '_'; used.add(name);
+      fs.writeFileSync(path.join(dir, `${name}.md`), `${mark}\n# ${x.kind} ${x.key}\n\nCalls are matched by text patterns: a missing step does not prove there is none.\n\n${parts.join('\n')}`);
+      index.push(`| ${cell(x.key)} | [${a}.${meth}](${name}.md) | ${parts.length} |`);
+    }
+    fs.writeFileSync(path.join(dir, 'index.md'), `${mark}\n# Entry points and their code chains\n\nSearch this table, then open one file.\n\n| what | chain | methods |\n|---|---|---|\n${index.join('\n')}\n`);
+    console.log(`chains/: ${index.length} entry points written`);
+  },
+  update() { // the whole two-weekly run with no AI
+    for (const c of ['sync', 'scan']) commands[c]();
+    const deep = path.join(path.dirname(process.argv[1]), 'deepmap.mjs');
+    if (fs.existsSync(deep)) { try { execFileSync(process.execPath, [deep, ...(process.argv.includes('--config') ? ['--config', process.argv[process.argv.indexOf('--config') + 1]] : [])], { stdio: 'inherit' }); } catch { console.log('deepmap failed'); process.exitCode = 1; } }
+    for (const c of ['prs', 'chains', 'embed', 'check', 'coverage']) commands[c]();
+  },
 };
-if (!commands[cmd]) fail('Usage: node codemap.mjs scan | stamp [card] | check | coverage | show <card>   [--config path]');
+if (!commands[cmd]) fail('Usage: node codemap.mjs update | sync | scan | prs [done] | chains | embed | stamp [card] | check | coverage | show <card> | embed   [--config path]');
 commands[cmd]();
