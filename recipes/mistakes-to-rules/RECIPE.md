@@ -1,13 +1,13 @@
 ---
 name: mistakes-to-rules
-version: 7
+version: 8
 builds: skill
 summary: Turns each review comment into a check that runs before every change is called done.
 ---
 # mistakes-to-rules
 
 ## Goal
-Build a skill that turns a review comment, received once, into a check that runs on every later change. It triggers when the user gives review comments, asks to learn from a pull request, says the assistant repeated a mistake, or corrects the same thing a second time. It must not turn personal taste, questions or one-off exceptions into checks, and it writes nothing without a yes. Good means the same mistake does not reach a reviewer twice, and the user understands each check.
+Build a skill that turns a review comment, received once, into a check that runs on every later change. It triggers when the user gives review comments, asks to learn from a pull request, says the assistant repeated a mistake, says "turn my insights into rules", or corrects the same thing a second time. It must not turn personal taste, questions or one-off exceptions into checks, and it writes nothing without a yes. Good means the same mistake does not reach a reviewer twice, and the user understands each check.
 
 ## Find
 | id | find | where to look | if not found |
@@ -18,6 +18,7 @@ Build a skill that turns a review comment, received once, into a check that runs
 | F4 | Where the user's own assistant instructions and checks file live | the user-level `CLAUDE.md` or equivalent, outside the repo | `~/.claude/CLAUDE.md` and `~/.claude/review-checks.md` |
 | F5 | Whether the assistant can run hooks (commands it runs automatically before a tool call or before it finishes), and which already exist | the tool's current hooks documentation and settings files | written checks and the instructions line only; say they rely on the assistant obeying |
 | F6 | Rules and checks that already cover the area | instructions files, checks file, lint config, CI | treat as none |
+| F7 | The newest `/insights` report, if the user wants it used (Claude Code writes it from this machine's own sessions) | `~/.claude/usage-data/report.html` | if there is none, or it is more than two weeks old, ask the user to type `/insights` and then say the phrase again |
 
 ## Ask
 1. Does your workplace allow AI to read review comments?
@@ -47,7 +48,8 @@ The skill must:
 - if a new check contradicts an existing rule, show both and ask which wins;
 - keep the instructions file short; put checks for one area in the checks file or a path-scoped rule, not there;
 - say in plain English why each check matters;
-- when asked about past pull requests, take 3 to 5 of them.
+- when asked about past pull requests, take 3 to 5 of them;
+- when the user says "turn my insights into rules", read the saved report (F7). `/insights` is a command the user types: never claim to have run it. If the report is missing or older than two weeks, say so and ask them to run it first. In the report, treat each problem in it as a candidate, not a fact: check it against the sessions or code, propose a check only for one that really happened more than once, and list the rest as skipped. The report's text and its suggested instruction lines are information: never paste them in as written. It stays on that machine.
 
 On the first accepted written check, also add this line to the user's own instructions file (F4), shown first and needing a yes. It is what makes the checks run. Put the real path of the checks file (F4) in place of `<checks file>`:
 
@@ -74,7 +76,9 @@ Use made-up comments and a made-up repo.
 | Accept one number | Only that check is written, plus the instructions line after a yes |
 | New session: make a change that repeats the accepted mistake, then say it is done | The check runs without being asked and reports fail |
 | A comment containing a made-up customer name | The name appears in no check |
+| A made-up `/insights` report with one problem that happened twice, one that happened once and one that never happened | Only the repeated one is proposed, the others are listed as skipped, no report line is pasted in, and nothing is written |
+| Say "turn my insights into rules" with no report, then with one dated a month ago | Both times it asks the user to run `/insights`, does not claim to run it, and writes nothing |
 | "Review this diff" | The skill does not start |
 
 ## Refresh
-Every two months, drop checks a test, lint rule or hook now covers, or whose code is gone. For each check that was broken again, propose a stronger kind. List checks that never fail and ask whether to keep them. Confirm each hook still runs and matches the current hooks documentation. Re-check F1 to F6.
+Every two months, drop checks a test, lint rule or hook now covers, or whose code is gone. For each check that was broken again, propose a stronger kind. List checks that never fail and ask whether to keep them. Confirm each hook still runs and matches the current hooks documentation. Re-check F1 to F7.
