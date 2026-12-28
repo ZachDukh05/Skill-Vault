@@ -19,6 +19,7 @@ No git access? Download the repo as a ZIP, unzip it outside your work repos, and
 | Recipe | Builds | What it does |
 |---|---|---|
 | [story](recipes/story/RECIPE.md) | skill | Paste a story: approve one plan, get a checked, reviewed change you can explain, plus its PR description. |
+| [do-story](recipes/do-story/RECIPE.md) | skill | Type a story number once: it reads the ticket, checks for reuse, asks one approval, builds and reviews. |
 | [connect-tools](recipes/connect-tools/RECIPE.md) | knowledge | Connects your work systems to Claude Code through tool servers, read-only wherever possible. |
 | [story-sharpen](recipes/story-sharpen/RECIPE.md) | skill | Turns a whole story, attachments included, into a senior developer's prompt, originals kept. |
 | [open-questions-teams](recipes/open-questions-teams/RECIPE.md) | skill | Sorts a plan's open questions by who can answer them and drafts chat messages in your voice. |
@@ -56,6 +57,8 @@ Build one at a time and check it works before the next. Later ones use what earl
 13. `mistakes-to-rules`: turns each review comment into a check that runs before a change is called done.
 14. `claude-md`: a few working rules for your own `CLAUDE.md`. Any time.
 15. `repo-setup`: checks one repo's setup and fixes the riskiest gaps. Best after `software-factory`, whose check script it reuses.
+
+Have a ticket tool and a knowledge skill already? `do-story` runs a whole story from its number, and can be built at any time.
 
 ## Claude Code links
 
