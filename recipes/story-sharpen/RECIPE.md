@@ -1,6 +1,6 @@
 ---
 name: story-sharpen
-version: 6
+version: 7
 builds: skill
 summary: Turns a whole story, attachments included, into a senior developer's prompt, originals kept.
 ---
@@ -37,6 +37,7 @@ One file, `SKILL.md`, with front matter (`name`, and a `description` with the Go
 > (Questions from pstack's `sharpen`, by Lauren Tan, cursor/plugins, MIT.)
 >
 > Then, for every output field the ACs name: which layer produces the value (times from an injectable clock), and does the existing type already carry it? If not, say where it gets added and what that means for release order.
+> Say in one or two sentences what the person using the system is trying to get done, quoting the story or a comment, only to understand the story. Ask for the criteria as written, following the team's plan, standards and existing patterns. If meeting them looks likely to miss that purpose, say so to the user in one private line in Part 3 and leave it to them: draft no question to a teammate about it, and never change an AC or add scope.
 > Which inputs or failures fit none of the ACs' categories? List them as questions.
 > Tag technical facts `[ref: file]`, `[seen in code]` or `[guess: verify]`. "Already exists" taken from a document stays `[guess: verify]` until seen in code. If it is in neither, write NOT VISIBLE and what to check.
 > If a screenshot or mock-up is marked up, ask for exactly the marked changes and say that everything not marked stays as it is.
@@ -64,6 +65,7 @@ Size limit: 700 words, not counting the quoted blocks. Filled-in answers go in a
 | In that output, check three "already exists" claims against the code | Each is true and tagged seen, or tagged guess |
 | "Sharpen story <one with a vague AC>" | The vague AC is unchanged in Part 2 and appears as a question; no new criterion is invented |
 | "What's the status of story <id>?" | Skill does not trigger |
+| A story whose criteria are all met by a change that would still leave its stated purpose unmet | The purpose is quoted, the gap is one private line in Part 3, no teammate question is drafted, and no criterion or scope changes |
 
 ## Refresh
 When the reference knowledge or ticket tool changes. Re-check F2, F4 and F5.
