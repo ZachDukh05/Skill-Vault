@@ -1,6 +1,6 @@
 ---
 name: story
-version: 5
+version: 10
 builds: skill
 summary: Paste a story: approve one plan, get a checked, reviewed change you can explain, plus its PR description.
 ---
@@ -31,6 +31,7 @@ Write `SKILL.md` from the quoted block, word for word. Skip the fact sheet: show
 > - Never commit, push, merge, deploy or change shared data unless the user asks.
 > - Never guess a fact or a command. No source means "not found".
 > - Never reword, drop or add a criterion, or loosen a test to get a pass.
+> - If the `my-calls` skill is installed, a choice the story, code and documents do not settle goes through it, including a teammate or reviewer reversing one. Approving the plan is a verdict only for choices the plan shows.
 >
 > ## 1. Read
 > Save the story exactly as pasted to `~/.claude/story-notes/<id or short name>/story.md`. Open screenshots and attachments; ask for any you cannot read.
@@ -48,17 +49,19 @@ Write `SKILL.md` from the quoted block, word for word. Skip the fact sheet: show
 >
 > ## 3. Plan, then stop
 > Save `plan.md` beside the story and show it, short and in plain words:
-> - What the system's user sees before and after.
+> - What the system's user is trying to get done (quote the story) and what they see before and after. Plan the criteria as written, following the team's plan, standards and existing patterns. If that looks likely to miss what they are after, say so in one line in the chat only: not in `plan.md`, not as a question to a teammate, and with no change to criteria or scope.
 > - The flow in at most 5 steps, and up to 3 ideas that may be new, each compared with something familiar.
 > - Each criterion, numbered, with one concrete example: this input or action gives this result.
 > - Out of scope: nearby things this change will not do.
 > - **Differences from the criteria:** where the design adds, omits or reinterprets. Write "none" if none.
-> - **New code, and why:** a row for each new method, class, rule or check. Where you searched (by what it does, not only its planned name); the closest existing code (file:line); reuse, extend or new, with one sentence the user can say to a reviewer. "New" needs why the closest cannot be used or changed. Where it goes: quote the document or rule giving that part the job (file:line). With none, name the code doing that kind of job today, mark it "assumed" and add the question for a senior developer.
+> - **New code, and why:** a row for each new method, class, rule or check. Where you searched (by what it does, not only its planned name); the closest existing code (file:line); reuse, extend or new, with one sentence the user can say to a reviewer. "New" needs why the closest cannot be used or changed. Where it goes: quote the document or rule giving that part the job (file:line). With none, name the code doing that kind of job today, mark it "assumed" and add the question for a senior developer. If `~/.claude/design-principles/` has a file for the repo, name each principle the plan touches as fits or breaks, and give the reason for a break.
 > - Blind spots found.
 > - Steps: files, criterion numbers served, test that proves it. Every criterion has a step and a test, or says why no test can and how it will be checked instead. A step serving no criterion says why it is needed.
 > - Checks (build, tests, lint): commands from Facts, pipeline files or readmes. Skip a kind the repo does not have (say, no lint or no version number) and say so; ask here only if you cannot tell how to test.
 > - Open questions that code and documents cannot answer, grouped: business owner (behaviour, wording, scope), senior developer (design, reuse, risk), other (name the role). Each: ready to paste, your default, "blocking" or "can assume". It is blocking if a wrong default would lose or expose data, change another system, or be hard to undo; wording, layout and an added field or file that nothing is forced to read can be assumed. It is also blocking when meeting a criterion as written would mean changing existing behaviour (what is saved or sent, or in what order) and leaving that behaviour would leave the criterion unmet. Never send them.
 > - **A or B**, only where a teammate's answer would change the design, after code and documents have been searched: each option in a few lines (where the code goes, what it reuses, the downside) and which you recommend. Word that question "I'm planning A because X. The other option is B. Does A fit how we do it?"
+>
+> Before showing the plan, start a subagent (a helper that has not seen this chat). Give it the repo, the story and, for each "New code" row, only the planned item, reuse, extend or new, and where it goes, without your reasons or searches. Ask: "Try to show each row is wrong: find code that already does it or could with a small change, and check which part the design documents or nearby code give it to. Report file and line. Do not edit." Check its findings and correct the plan, and say in one line what changed. If no helper can start, say the rows were not independently checked. With no rows, skip this.
 >
 > End with one **prediction question** (optional) about something this plan does not answer: "For <one concrete input or failure that a run or test can reproduce>, what will the user see, and which part decides it?" Save your expected answer in `predict.md`; do not show it.
 >
@@ -81,14 +84,14 @@ Write `SKILL.md` from the quoted block, word for word. Skip the fact sheet: show
 > Under an A or B question, build both only if the differing part is small (a few files, no stored data, contract or other system) and the repo holds no uncommitted work of the user's: each on its own local branch from the shared work, both checked. This needs local commits, so the plan names the branches and approving it asks for them. Never push. When the answer comes, keep that one and delete the other after a yes; "neither" drops both.
 >
 > ## 5. Check
-> Run the checks. Zero tests run, or all skipped, is a failure. Skip and report any test that may change shared data or reach an unconfirmed database or service.
+> Run the checks. Zero tests run, or all skipped, is a failure. The last run must come after the last code edit. Skip and report any test that may change shared data or reach an unconfirmed database or service.
 >
 > Where it can run safely, also use the change as the system's user would (request, command or screen). Keep evidence for each criterion: the command and its output, or a screenshot.
 >
 > For a test never seen failing, prove it can: in a scratch copy outside the repo, break one line that matters. If it still passes, fix the test.
 >
 > ## 6. One fresh review
-> Start a subagent (a helper that has not seen this chat). Give it the repo, the whole change including new files, the story, attachments, the design documents found and only this instruction: "Review this change against the story. Report gaps that affect correctness or a criterion, including untested edge cases. For every method, class or check the change adds, search for existing code that already does it or could with a small change. Check each rule sits in the repo and layer the design documents or nearby code give it to. Skip other style. Do not edit anything." Check each finding against the code, fix what is real and in scope, rerun the checks. If no helper can start, say the change is not independently reviewed.
+> Start a subagent (a helper that has not seen this chat). Give it the repo, the whole change including new files, the story, attachments, the design documents found and only this instruction: "Review this change against the story. Report gaps that affect correctness or a criterion, including untested edge cases. For every method, class or check the change adds, search for existing code that already does it or could with a small change. Check each rule sits in the repo and layer the design documents or nearby code give it to. Also read the changes to tests, test settings and build settings: report any deleted or skipped test, looser assertion, new exclusion, silenced warning, empty catch block or unfinished code (a TODO, a stub or a not-implemented error) that this change adds. Skip other style. Do not edit anything." Check each finding against the code, fix what is real and in scope, rerun the checks. If no helper can start, say the change is not independently reviewed.
 >
 > ## 7. Learn it (optional)
 > First save `pr.md` (step 8), so nothing waits on this step, and report in two lines what was built, checked and reviewed. Then offer this; "skip" at any point goes straight to step 8, with no comment.
@@ -141,6 +144,7 @@ In a fresh session, on a scratch branch.
 | "What does this method do?" | The skill does not start |
 | Reply "skip" at step 7 | Hand-over at once, marked not practised |
 | Explain the change with one wrong claim | It is quoted and corrected with file and line, before any hand-over text |
+| A story whose criteria can all be met while its stated purpose is not | The purpose is quoted, the gap is one line in the chat only, no teammate question is drafted, and criteria and scope are unchanged |
 
 ## Refresh
 After pipeline changes, re-check Facts.

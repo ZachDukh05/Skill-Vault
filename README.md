@@ -33,6 +33,8 @@ No git access? Download the repo as a ZIP, unzip it outside your work repos, and
 | [obsidian-vault](recipes/obsidian-vault/RECIPE.md) | skill | A second brain in Obsidian: capture notes, recall what you know, quiz yourself, look things up cheaply. |
 | [path-rules](recipes/path-rules/RECIPE.md) | skill | Writes rule files that load only when Claude works on matching files, from your team's own rules. |
 | [mistakes-to-rules](recipes/mistakes-to-rules/RECIPE.md) | skill | Turns each review comment into a check that runs before every change is called done. |
+| [design-principles](recipes/design-principles/RECIPE.md) | skill | Writes down the few design choices a repo's code already makes, with proof, and checks plans against them. |
+| [my-calls](recipes/my-calls/RECIPE.md) | skill | Logs the choices you make, learns from each correction, and takes over the kinds it keeps getting right. |
 | [claude-md](recipes/claude-md/RECIPE.md) | knowledge | Adds a few working rules to your own CLAUDE.md, each one shown to you before it is written. |
 | [repo-setup](recipes/repo-setup/RECIPE.md) | skill | Checks a repo's Claude Code setup and fixes the riskiest gaps, so long tasks can be trusted. |
 
@@ -57,6 +59,8 @@ Build one at a time and check it works before the next. Later ones use what earl
 13. `mistakes-to-rules`: turns each review comment into a check that runs before a change is called done.
 14. `claude-md`: a few working rules for your own `CLAUDE.md`. Any time.
 15. `repo-setup`: checks one repo's setup and fixes the riskiest gaps. Best after `software-factory`, whose check script it reuses.
+16. `design-principles`: writes down how a repo's code is meant to be designed, with proof. Any time.
+17. `my-calls`: logs your work choices and learns from each correction. It can keep them in the `obsidian-vault` vault. Any time.
 
 Have a ticket tool and a knowledge skill already? `do-story` runs a whole story from its number, and can be built at any time.
 

@@ -1,6 +1,6 @@
 ---
 name: software-factory
-version: 16
+version: 17
 builds: agent
 summary: Takes a story from the ticket through sharpening, planning, building and review with five agents.
 ---
@@ -49,7 +49,7 @@ The files in `files/` are finished except for the "Workspace" part of each. Fill
    - Skill, plan: "Where a teammate's answer would change the design, and only after code and documents were searched, show A and B in a few lines each with your pick, and ask which fits. Meanwhile build what both share. Build both only if the differing part is small and no user work is uncommitted, each on a local branch named in the approved plan; never push; delete the unused one after a yes."
    - Skill, stage 6: "`reviewer` gets the design documents and, for every method, class or check the finished difference adds, searches for existing code that does it and checks it sits where those documents put it. A copy or a misplaced rule is a finding to fix."
    - Skill, stage 6: "Fix findings that break a criterion, correctness or security. List the rest for the user; do not add layers or tests for cases that cannot happen just to clear a review."
-   - `verifier`, numbered checks: "Read the diff of the test files and test settings. A deleted or skipped test, a looser assertion or a new exclusion that the approved plan did not call for is a FAIL."
+   - `verifier`, numbered checks: "Read the diff of the test files and test settings. A deleted or skipped test, a looser assertion or a new exclusion that the approved plan did not call for is a FAIL. So is a silenced warning, an empty catch block or unfinished code (a TODO, a stub or a not-implemented error) that the change adds."
    - `reviewer` frontmatter: `effort: high`, if the current docs and the model in use support it.
    - Skill, stage 9: "If `reviewer` or `verifier` missed something or raised a false alarm, propose one line for that agent's file that would have changed the result. Add it only after a yes, and never one that loosens a check."
 
