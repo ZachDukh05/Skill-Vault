@@ -64,6 +64,36 @@ Build one at a time and check it works before the next. Later ones use what earl
 
 Have a ticket tool and a knowledge skill already? `do-story` runs a whole story from its number, and can be built at any time.
 
+## Check that everything is done
+
+Paste this into a new Claude Code session. It only checks and reports.
+
+```
+Audit whether my setup from this recipe repo is finished. Change nothing: no edits, installs, builds or commits. Don't trust earlier summaries. Open the files and show proof (path, date or command output). If you can't confirm something, write "not verified".
+
+PART 1: RECIPES
+1. Find my clone of the recipe repo. Run git fetch and say if it is behind origin/main. Don't pull.
+2. For every folder in recipes/, read RECIPE.md, then check that what its "Build" section makes really exists: skills in ~/.claude/skills, agents in ~/.claude/agents, lines in ~/.claude/CLAUDE.md, plus any scripts, hooks or settings. Some recipes build agents or CLAUDE.md lines, not a skill.
+3. Compare with ~/.claude/recipe-notes/<recipe>/BUILD-NOTES.md: version, test results, open gaps.
+4. Some built skills must also be RUN to do their job (knowledge-rewrite, knowledge-refresh, obsidian-vault, repo-setup, path-rules, design-principles). Say separately whether each was built and whether it was run, with the output files as proof.
+5. Read my CLAUDE.md for recipes to skip and skills to leave alone. Count those recipes as skipped on purpose. Confirm those skills still exist, and list any file in them changed in the last 7 days.
+
+PART 2: KNOWLEDGE SKILL REWRITE
+Building the knowledge-rewrite skill is not the same as rewriting my knowledge skill. Find which skill it was built to rewrite (its facts name it; if not, ask me). Read recipes/knowledge-rewrite/RECIPE.md and check each step on that skill's real folder. If there are copies in ~/.agents/skills and ~/.claude/skills, check both and say which one Claude Code loads.
+1. Backup: in ~/.claude/skill-backups/, with its file count.
+2. Script: codemap.mjs and codemap.config.json are inside the knowledge skill. List every repo in the config and any repo of the system that is missing.
+3. Clean copies: each repo path exists, is separate from my working copy, and has .git/codemap-mirror.
+4. Code inserted: count the files in cards/, map/, chains/ and code/. Open 3 files in code/ and compare them with the real source.
+5. Cards: list the business functions with a card and those without. Say if only the two pilot cards were done.
+6. Old content: working rules moved to rules/, REWRITE-LEDGER.md has no unfinished line, and the new version is live, not still in a draft folder.
+7. Run only these two commands and show the totals: node <knowledge skill folder>/codemap.mjs check, then node <knowledge skill folder>/codemap.mjs coverage. Don't run update, sync, stamp, embed or prs, because they change files.
+8. Merged pull request tracking: changes.md exists with its date, and say whether "prs done" was ever run to set the starting point.
+9. knowledge-refresh: installed, points at the right folder, and whether the two-week schedule exists. The schedule is optional.
+
+REPORT
+Start with one plain sentence: is everything done, yes or no? Then two tables, one per part: item | DONE, PARTLY, NOT DONE or NOT VERIFIED | proof | what's left. Then a numbered to-do list in the order to do it, saying which steps need me. Stop there and ask which ones to do.
+```
+
 ## Claude Code links
 
 - [Commands list](https://code.claude.com/docs/en/commands): every command in Claude Code. The ones marked Skill or Workflow are the ready-made ones, like `/run-skill-generator`.
