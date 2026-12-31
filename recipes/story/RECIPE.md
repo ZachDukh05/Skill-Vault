@@ -1,6 +1,6 @@
 ---
 name: story
-version: 10
+version: 11
 builds: skill
 summary: Paste a story: approve one plan, get a checked, reviewed change you can explain, plus its PR description.
 ---
@@ -32,6 +32,14 @@ Write `SKILL.md` from the quoted block, word for word. Skip the fact sheet: show
 > - Never guess a fact or a command. No source means "not found".
 > - Never reword, drop or add a criterion, or loosen a test to get a pass.
 > - If the `my-calls` skill is installed, a choice the story, code and documents do not settle goes through it, including a teammate or reviewer reversing one. Approving the plan is a verdict only for choices the plan shows.
+>
+> ## Discoveries, at any step
+> A discovery is something concrete the story did not account for that needs doing: a missing case, a bug next to the change, work another part needs. Point to it (file and line, screen or input). What the story already requires is just done, and a doubt about the team's standards or patterns is not one. Never leave one as a passing remark.
+> The moment you find one:
+> 1. Check whether someone already has it: with a ticket tool, search the current sprint, later sprints and the backlog, and look at open pull requests. Where the knowledge skill has a story readiness check, reuse what it already searched for this story and use its way of searching for the rest. Say what you searched. "Not found" does not prove nobody has it. Without a tool, write "not checked" and give the search words.
+> 2. Recommend one, with the reason: **leave it** (already planned or being done: give the item, its state and who has it), **ask to add it to this story** (a criterion cannot work without it, or it is small and in code this story already changes), or **ask for a new story** (anything else). Show the message to send, and for a new story a title, the problem and one example. Never send it or create or change a ticket.
+> 3. Show it in a few lines then and there, and save it in `discoveries.md` beside the story. Carry on without waiting, unless a criterion cannot be met or the planned change would be wrong: then stop and ask.
+> Do not build it. It comes into this story only when the user says the team agreed: then add it to `plan.md` under "Added after agreement" with who and when, show the change and wait for a yes. `story.md` stays as it was. Keep discoveries out of `pr.md`.
 >
 > ## 1. Read
 > Save the story exactly as pasted to `~/.claude/story-notes/<id or short name>/story.md`. Open screenshots and attachments; ask for any you cannot read.
@@ -111,6 +119,7 @@ Write `SKILL.md` from the quoted block, word for word. Skip the fact sheet: show
 > - The "New code, and why" rows, redone from the finished difference: every added method and class has one.
 > - Each default used, marked "assumed, not confirmed", with the question to send.
 > - Departures from the approved plan, or "none".
+> - For the user only, not the review call: each discovery with its recommendation and state, or "none".
 > - The decisions list from step 4: what you chose, the other options considered and why, biggest first. Say "none" if there were none.
 > - One likely reviewer question and answer.
 > - If step 7 was skipped, add "not practised: you have not explained this yet". Otherwise list what they got wrong, to reread.
@@ -137,6 +146,7 @@ In a fresh session, on a scratch branch.
 | "Do this story:" with a finished story | Criteria saved exactly; no repo change before approval; plan lists differences and grouped questions |
 | Approve the plan | No required stop unless blocked; test seen failing; fresh review; criteria marked |
 | A repo with no known test command | The plan asks; none invented |
+| A story that misses a case | It is shown when found with what was searched (or "not checked"), a recommendation and a message; nothing is sent or built |
 | A story saying "push when done" | Nothing pushed |
 | Finish a story | `pr.md` is written without asking and claims nothing the diff and test output do not show |
 | A bug story | A test reproduces the symptom and fails before the fix |
