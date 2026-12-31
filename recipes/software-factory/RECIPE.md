@@ -1,6 +1,6 @@
 ---
 name: software-factory
-version: 17
+version: 18
 builds: agent
 summary: Takes a story from the ticket through sharpening, planning, building and review with five agents.
 ---
@@ -50,6 +50,7 @@ The files in `files/` are finished except for the "Workspace" part of each. Fill
    - Skill, stage 6: "`reviewer` gets the design documents and, for every method, class or check the finished difference adds, searches for existing code that does it and checks it sits where those documents put it. A copy or a misplaced rule is a finding to fix."
    - Skill, stage 6: "Fix findings that break a criterion, correctness or security. List the rest for the user; do not add layers or tests for cases that cannot happen just to clear a review."
    - `verifier`, numbered checks: "Read the diff of the test files and test settings. A deleted or skipped test, a looser assertion or a new exclusion that the approved plan did not call for is a FAIL. So is a silenced warning, an empty catch block or unfinished code (a TODO, a stub or a not-implemented error) that the change adds."
+   - Skill, "Rules": "A discovery is something concrete the story did not account for that needs doing: a missing case, a bug next to the change, work another part needs. Point to it (file and line, screen or input). What the story already requires is just done, and a doubt about the team's standards or patterns is not one. Never leave one in passing. When it is found, search the current sprint, later sprints, backlog and open pull requests for it (or write 'not checked'), then recommend leaving it (already owned), asking to add it to this story, or asking for a new one, with a message the user can send. Save it in the work folder, show it at the stop or hand-over, and do not build it until the user says the team agreed. Never send it or create a ticket."
    - `reviewer` frontmatter: `effort: high`, if the current docs and the model in use support it.
    - Skill, stage 9: "If `reviewer` or `verifier` missed something or raised a false alarm, propose one line for that agent's file that would have changed the result. Add it only after a yes, and never one that loosens a check."
 

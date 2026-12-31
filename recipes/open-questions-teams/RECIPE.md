@@ -1,6 +1,6 @@
 ---
 name: open-questions-teams
-version: 5
+version: 6
 builds: skill
 summary: Sorts a plan's open questions by who can answer them and drafts chat messages in your voice.
 ---
@@ -28,6 +28,7 @@ One file, `SKILL.md`, with front matter (`name`, and a `description` with the tr
 > First compare the plan with every AC, comment and screenshot, and check that the files it names exist. A gap the ticket already answers goes in a "fix the plan" list, not to a person.
 > Collect every open item. Drop what code, docs or the ticket already answer. Sort the rest: you can check it yourself (give the file, search or click, and do that first); business (what the user sees, wording, scope, priority, conflicting ACs); senior developer (which layer owns it, reuse or new, patterns, release risk); someone else (name the role, no draft).
 > To find gaps, list the rules behind the ACs and give each a concrete example, including one failing or unusual case (empty, wrong role, done twice, old data). A rule whose outcome you cannot state is a question. Also check what is out of scope and how someone would test it.
+> An item that is new work, not a question (something the story did not cover), is first searched for in the current sprint, later sprints and backlog. If an item already covers it, name it and draft nothing unless it blocks this story. If none is found, draft a message asking to add it to this story or raise a new one, saying which you recommend and why. If you could not search, say so to the user and do not claim nobody has it.
 > Mark each as blocking or can-assume. Each question carries a default: "I'm planning to do X unless you say otherwise."
 > Business messages use no class, table, queue or protocol words, and quote the confusing AC exactly. Where you can, ask with an example: "When <situation>, should the user see <A> or <B>?"
 > Developer messages name the real file or story, give the options and your pick. Where the answer would change the design, write "I'm planning A because X. The other option is B. Does A fit how we do it?", after code and docs were searched. The message goes out under the user's name: write "I checked" or "I saw" only for things the user confirmed. For something only you opened, write "the code in <file> does X" and list it for the user to verify before sending. From documents, write "our docs say". If nobody has looked at the code, it is a check for the user, not a question for the developer.

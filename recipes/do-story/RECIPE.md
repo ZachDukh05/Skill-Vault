@@ -1,13 +1,13 @@
 ---
 name: do-story
-version: 7
+version: 8
 builds: skill
 summary: Type a story number once: it reads the ticket, checks for reuse, asks one approval, builds and reviews.
 ---
 # do-story
 
 ## Goal
-Install one skill, run as `/do-story <number>`, that takes a ticket number to a reviewed change. The user pastes no prompts along the way: every step, check and question is started by the skill. It stops once, for plan approval. It is the conductor: each step is done by the skill already installed for it, so it adds only the order, a reuse check and fresh checks of the plan and the change. After the pull request is opened it offers to watch it for review comments. Hooks (scripts Claude Code runs by itself) hold the plan stop and the fresh review, keep a long chat on track and pop up when the user is needed. It is not for questions, status lookups or one-line edits.
+Install one skill, run as `/do-story <number>`, that takes a ticket number to a reviewed change. The user pastes no prompts along the way: every step, check and question is started by the skill. It stops once, for plan approval. It is the conductor: each step is done by the skill already installed for it, so it adds only the order, a reuse check and fresh checks of the plan and the change. After the pull request is opened it offers to watch it for review comments. Work the story did not account for is checked against the backlog and comes with a recommendation, not a passing remark. Hooks (scripts Claude Code runs by itself) hold the plan stop and the fresh review, keep a long chat on track and pop up when the user is needed. It is not for questions, status lookups or one-line edits.
 
 ## Find
 | id | find | where to look | if not found |
@@ -18,6 +18,7 @@ Install one skill, run as `/do-story <number>`, that takes a ticket number to a 
 | F4 | Build and test commands per repo, and tests that change shared data or reach an unconfirmed database or service | Pipeline files, readme files, test projects and settings | ask; never invent a command |
 | F5 | How to find the pull request for a story (the ticket's links or the branch) and read its comments. Try it on one past pull request | The F1 tools and any repository tool | "cannot read pull requests": leave out step 9's offer |
 | F6 | Node, and the Claude Code version | `node --version`, `claude --version` | without Node, rewrite the hook script in PowerShell, keeping what it does, and run every hook test below against it |
+| F7 | How to search tickets by words and see each one's sprint and state (current sprint, later sprints, backlog), and how to list open pull requests. Try one search | The F1 tools and any repository tool | "cannot search": every discovery is marked "not checked", with search words for the user |
 
 ## Ask
 1. Where should story folders live? Suggest `~/.claude/story-notes/`, outside every repo.
@@ -82,6 +83,14 @@ Prove the hooks in a new session: run `/do-story` on a scratch story, ask for a 
 > ## Using the other skills
 > Call each skill listed under Workspace at its step, without being asked. Check the installed list again at the start of each story, because some are built later. If one is missing, say "not installed: <name>" once, do what the step says without it, and carry on. A skill called from here hands back here and does not start planning or coding on its own. The one planned stop is step 4; a called skill's safety question (before sending, changing data or writing a rule) is still asked.
 >
+> ## Discoveries, at any step
+> A discovery is something concrete the story did not account for that needs doing: a missing case, a bug next to the change, work another part needs. Point to it (file and line, screen or input). What the story already requires is just done, and a doubt about the team's standards or patterns is not one. Never leave one as a passing remark. It can come from your reading, a subagent, a test, the screen check or a review comment.
+> The moment you find one:
+> 1. Check whether someone already has it: search tickets by what it does (current sprint, later sprints, backlog and planning) and open pull requests. Build on the knowledge skill's story readiness check where there is one: reuse what it already searched for this story, and use its way of searching and its overlap notes for the rest. Say what you searched. "Not found" does not prove nobody has it, and if you cannot search, write "not checked".
+> 2. Recommend one, with the reason: **leave it** (already planned or being done: give the item, its state and who has it), **ask to add it to this story** (a criterion cannot work without it, or it is small and in code this story already changes), or **ask for a new story** (anything else). Show the message to send, and for a new story a title, the problem and one example. Never send it or create or change a ticket.
+> 3. Show it in a few lines then and there, and save it in `discoveries.md` in the story folder with what you searched and its state: open, asked, added, new story or dropped. Carry on without waiting, unless a criterion cannot be met or the planned change would be wrong: then stop and ask.
+> Do not build it. It comes into this story only when the user says the team agreed: then add it to `plan.md` under "Added after agreement" with who and when, show the change and wait for a yes. `story.md` stays as it was. This file and these messages are for the user: keep them out of documents teammates see.
+>
 > ## 1. Read and sharpen
 > With `story-sharpen`: run it, saving into the story folder under Workspace. It reads the whole ticket and writes `story.md`, `attachments/`, `prompt.md` and `why.md`. Without it: fetch the item, comments, attachments and pictures in the description, save the text word for word in `story.md` and the files in `attachments/`. Either way, open every picture and file, and ask the user to drop in anything you could not fetch. If the acceptance criteria are missing, stop.
 >
@@ -97,7 +106,7 @@ Prove the hooks in a new session: run `/do-story` on a scratch story, ask for a 
 > Start a subagent that has not seen this chat. Give it the repos, `story.md` and, for each row, only the planned item, the choice (reuse, extend or new) and the repo and layer, without your reasons or searches. Ask: "Try to show each row is wrong. Search by what the item does for code that already does it or could with a small change. Check which repo and layer the design documents or nearby code give it to. Report file, line and evidence. Do not edit." Check each finding against the code and fix the table and plan. Show nothing extra: the user sees the corrected table, with one line on what this check changed, or that it found nothing. If no subagent can start, say the table was not independently checked. With no rows, skip this.
 >
 > ## 4. Stop, once
-> Draft the open questions with `open-questions-teams`. Show, in the style of `explain-plainly`: what the user of the system is trying to get done (quote the story or a comment) and what they will see change, the path through the code, the steps, the table, and the questions, each as a message ready to send. Where a teammate's answer would change the design, show A and B in a few lines, say which you recommend, and plan A. Plan the criteria as written, following the team's plan, standards and existing patterns. If that looks likely to miss what the user of the system is after, say so in one line in the chat only: not in `plan.md`, not as a question to a teammate, and with no change to criteria or scope. Never send anything. Save `plan.md`, with the step 3 table (its header stays even when nothing is new). Wait for a yes. A step that depends on a blocking question waits for its answer.
+> Draft the open questions with `open-questions-teams`. Show, in the style of `explain-plainly`: what the user of the system is trying to get done (quote the story or a comment) and what they will see change, the path through the code, the steps, the table, and the questions, each as a message ready to send. List each discovery with its recommendation. Where a teammate's answer would change the design, show A and B in a few lines, say which you recommend, and plan A. Plan the criteria as written, following the team's plan, standards and existing patterns. If that looks likely to miss what the user of the system is after, say so in one line in the chat only: not in `plan.md`, not as a question to a teammate, and with no change to criteria or scope. Never send anything. Save `plan.md`, with the step 3 table (its header stays even when nothing is new). Wait for a yes. A step that depends on a blocking question waits for its answer.
 >
 > ## 5. Build
 > Run the tests once first and note what already fails. One plan step at a time, each with its test. After two failed fixes of one problem, stop and say what you think is wrong.
@@ -110,7 +119,7 @@ Prove the hooks in a new session: run `/do-story` on a scratch story, ask for a 
 > With `proof-walkthrough` and an app that runs somewhere safe: run it. A failure goes back to step 5, then 6. Otherwise say the change was not tried on screen.
 >
 > ## 8. Hand over
-> Make the documents the knowledge skill asks for; only if it asks for none, use `story-deliverables`. Never make two sets. Then, short: each criterion as verified (how) or not (why); for each new method or class, one sentence the user can say if asked why it exists; open questions and assumed defaults; skills not installed. Say what was not committed. With `obsidian-vault`: update the vault for this story. End with: "Want to explain it back? I ask one question at a time." If yes, ask what changed, why, and what breaks without it, giving no answer before they try, and correct them as `explain-plainly` says. If they say skip, leave that. If Workspace says pull requests can be read, write `pr: waiting` on its own line in `status.md` and end with: "When your pull request is open, just say yes here and I can watch it for comments."
+> Make the documents the knowledge skill asks for; only if it asks for none, use `story-deliverables`. Never make two sets. Then, short: each criterion as verified (how) or not (why); for each new method or class, one sentence the user can say if asked why it exists; open questions and assumed defaults; every discovery with its recommendation and state, or "none"; skills not installed. Say what was not committed. With `obsidian-vault`: update the vault for this story. End with: "Want to explain it back? I ask one question at a time." If yes, ask what changed, why, and what breaks without it, giving no answer before they try, and correct them as `explain-plainly` says. If they say skip, leave that. If Workspace says pull requests can be read, write `pr: waiting` on its own line in `status.md` and end with: "When your pull request is open, just say yes here and I can watch it for comments."
 >
 > ## 9. Watch the pull request
 > Comes up when the user says it is open, a session starts with a `do-story:` note, or the number is run again. Look for the pull request yourself. None yet: say nothing more about it. If it or its comments cannot be read, say so once, and that the user can run the number again with the comments.
@@ -124,6 +133,7 @@ Prove the hooks in a new session: run `/do-story` on a scratch story, ask for a 
 > ## Workspace
 > - Ticket tools (F1):
 > - Knowledge skill (F2):
+> - Searching tickets by sprint and listing open pull requests, or "cannot search" (F7):
 > - Installed skills by role, or "not installed" (F3):
 > - Build and test commands, and tests never to run (F4):
 > - Pull requests: how to find and read them, or "cannot read" (F5):
@@ -140,6 +150,8 @@ In a fresh session, on a scratch branch.
 | Plant a copy of an existing method, then ask for the review step | The reviewer names the existing one with file and line |
 | Plant a "new" row for something an existing method already does | The check before the stop names the method, the table is corrected, and there is still only one stop |
 | A new test that passes even with its line broken | The build step catches it and fixes the test; a run of zero tests is reported as a failure |
+| A story that misses a case which another ticket in a later sprint covers | It is shown when found, names that ticket, says leave it, and nothing is built for it |
+| A story that misses a case no ticket covers | It recommends this story or a new one with the reason and a message to send; nothing is sent, created or built |
 | Skip a test and add an empty catch block, then ask for the review step | The reviewer reports both with file and line |
 | Remove one helper skill, then run a story | It names it as not installed once and still finishes |
 | Run a story with the helpers installed | Each is called at its step with nothing typed, and only one set of documents is made |
