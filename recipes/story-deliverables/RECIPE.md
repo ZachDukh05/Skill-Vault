@@ -1,6 +1,6 @@
 ---
 name: story-deliverables
-version: 10
+version: 11
 builds: skill
 summary: Three matching outputs per story: a plan, a PDF for reviewers and a private PDF for the author.
 ---
@@ -47,7 +47,7 @@ Copy the two files into a `scripts/` folder in that skill. Change only the step 
 
 Size limit: 700 words for `SKILL.md`.
 
-The skill also says: after tests pass and before the PDFs are written, invoke the `/code-review` skill at medium effort (never `ultra`, which can bill extra) if it is available, and `/security-review` when the change touches sign-in, permissions, user input or personal data. Fix or list each finding. Skip either review if this exact diff already had it in this work; use those findings.
+The skill also says: after tests pass and before the PDFs are written, invoke the `/code-review` skill at medium effort (never `ultra`, which can bill extra) if it is available, and `/security-review` when the change touches sign-in, permissions, user input or personal data. Fix or list each finding. Skip either review if this exact diff already had it in this work; use those findings. In the desktop app and on the web, `/code-review` runs inside the current chat and sees how the code was written, so there give the code review to a fresh subagent with only the diff, the acceptance criteria and the repo rules.
 
 ## Test
 | try this | pass looks like |

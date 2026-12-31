@@ -30,14 +30,14 @@ On Windows, `~` is `%USERPROFILE%`. Use these user-level folders, so nothing lan
 
 ## Steps
 1. **Read** `recipes/<name>/RECIPE.md` in full. Tell the user in two sentences what it will build.
-2. **Look for what already exists.** List overlapping skills and agents, both in the user's skills folder and in what your own session offers. A clash of names counts as overlap: propose a different name, and use it for the folder too, even where the recipe names one. If the other one is an account or plugin skill, use `<project>-<name>` and say which to turn off if both would trigger on the same words. Recommend one: extend an existing one, build new, or skip. If you would extend, wait for a yes.
+2. **Look for what already exists.** List overlapping skills and agents, in the user's skills folder, in each repo's `.claude/skills` and in what your own session offers. A personal skill hides a project skill of the same name. A clash of names counts as overlap: propose a different name, and use it for the folder too, even where the recipe names one. If the other one is an account or plugin skill, use `<project>-<name>` and say which to turn off if both would trigger on the same words. Recommend one: extend an existing one, build new, or skip. If you would extend, wait for a yes.
 3. **Collect the facts** in the recipe's "Find" table. Show a fact sheet:
    | id | what I found | in plain English | source (file and line, or tool and query) |
    |---|---|---|---|
    One row can list several sources. Mark each fact `code` (seen in code) or `docs` (only a document says so). If you found part of something, write the part and name what is missing. Mark gaps "not found". Words like "main" or "small" in a recipe are your call: choose, and say what you chose. Then ask the recipe's "Ask" questions in one message, leaving out any you have already answered. **Stop and wait** for the user to correct or approve the sheet.
 4. **Build** the files in the recipe's "Build" section, using approved facts only. Write them in a scratch folder first, outside this repo and outside the skills folder. The size limit counts the whole file except front matter and the word-for-word rules. When a rule and the user's answer to an "Ask" question conflict, the answer wins: adjust the rule and say so. Point to long reference files by path; do not paste them in. Write paths in full, starting from the repo root, so they can be opened as they are.
 5. **Test** with the recipe's "Test" section, in a fresh session or sub-agent if you have one. If you cannot open a fresh session, give the user the prompts to try and mark the checks you could not run "not verified"; do not grade your own answers as passes. Report each check as pass, fail or not verified, with the evidence, and give the exact prompt to try for anything not verified. Fix and re-run failed checks at most twice, then report what still fails. A check that needs the skill to trigger runs after step 6, in a fresh session.
-6. **Install** after a yes, into the folder from "Which tool". If a skill or agent folder is already set up somewhere else, ask which to use.
+6. **Install** after a yes, into the folder from "Which tool". If a skill or agent folder is already set up somewhere else, ask which to use. Then, for a new or changed skill, run the skill check: `claude plugin validate <the skills folder>` (Claude Code 2.1.233 or later) catches a header that does not parse, and no other personal or project skill may share its name. If the command is not there, write "not verified".
 7. **Restart** if you added agents or tool servers: ask the user to restart Claude Code before testing them.
 8. **Record** in `~/.claude/recipe-notes/<recipe>/`:
    - `BUILD-NOTES.md`: recipe name and version, date, the repo commit (`git rev-parse --short HEAD`, or "not a clone"), the full path of every file you wrote or edited, the approved fact sheet with sources, test results, open gaps.
@@ -49,7 +49,7 @@ Use this when the user asks in one message to install this skill and build a rec
 1. Run steps 1 and 2.
 2. Write the files in `~/.claude/recipe-notes/<recipe>/scratch/`. Cloning the repo is not installing, so do it without asking when told to. Show each file (this skill too, if it is not installed yet), where it goes, and any clash.
 3. Ask once: "Install?" That one yes covers everything shown. There is no separate fact sheet.
-4. Install and record. This skill needs no record of its own beyond its "Repo" path. A skill that only overlaps in part is not a name clash: keep the name and say so. Checks that need a real task are "not verified"; give the one prompt to try first.
+4. Install, run the skill check from step 6 of "Steps", and record. This skill needs no record of its own beyond its "Repo" path. A skill that only overlaps in part is not a name clash: keep the name and say so. Checks that need a real task are "not verified"; give the one prompt to try first.
 5. If a new skill does not show up, ask the user to type `/reload-skills` or start a new session.
 
 ## What to build next
@@ -79,7 +79,7 @@ For "update my skills" or "what is out of date". Nothing changes until the user 
    - For a new or changed script, say what it now does before copying it.
    - Where a hand edit and the new recipe disagree, show both and ask.
    - Show the difference, get a yes, then copy the old files to `~/.claude/recipe-notes/<recipe>/backup-<date>/` before writing.
-   - Run the recipe's tests, then update `BUILD-NOTES.md` and `installed/`.
+   - Run the recipe's tests and the skill check from step 6 of "Steps", then update `BUILD-NOTES.md` and `installed/`.
 6. A recipe not built yet is built only if picked, using "Steps". Never delete something because its recipe left the repo; say so and leave it.
 7. Finish with what was updated, what was skipped and what still fails, and say whether a restart is needed.
 

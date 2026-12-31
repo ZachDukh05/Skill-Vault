@@ -1,6 +1,6 @@
 ---
 name: repo-setup
-version: 5
+version: 6
 builds: skill
 summary: Checks a repo's Claude Code setup and fixes the riskiest gaps, so long tasks can be trusted.
 ---
@@ -47,7 +47,7 @@ One skill in `~/.claude/skills/repo-setup/` with these facts and this procedure.
    - Typed language: offer a code intelligence plugin. Its language server is a separate install, so ask first.
    - A team procedure with side effects, such as a release, is a skill with `disable-model-invocation: true`.
    - MCP servers not needed here are turned off. One that can change things runs read-only where it offers that.
-   - `/code-review` and `/security-review` before a pull request. The second needs a session started inside the repo and an `origin` remote.
+   - `/code-review` and `/security-review` before a pull request. In the desktop app and on the web, `/code-review` runs inside the current chat and sees how the code was written, so there run it in a new session. The second needs a session started inside the repo and an `origin` remote.
 3. **Fix one at a time**, riskiest first, except deny rules. Personal settings go in `.claude/settings.local.json`, listed in `.git/info/exclude`. Undo with `/rewind` covers Claude's file edits, not changes made by shell commands, so git stays the safety net. A fix that changes tracked files goes on a new branch with no uncommitted work. For each: two sentences on what it protects, the difference, then wait for a yes. Deny rules go last, in one edit. Give the user the steps for server settings instead of doing them.
 4. **Prove it** against a fresh clone: run the hook script once as is, then with a test broken on purpose until it gives up (send `stop_hook_active` false on the first of those runs and true after), and show the results. Then have the user confirm both in a live session with `/hooks` and `/permissions`. Fake secrets only, and nothing that publishes or deploys.
 5. **End** with what the user must run or set by hand, and what could not be checked.
